@@ -127,6 +127,11 @@ h1,h2,h3,.cond{font-family:"Barlow Condensed","Barlow",sans-serif;letter-spacing
 .ex-name{font-weight:700;font-size:17px;line-height:1.25}
 .ex-rx{color:var(--accent);font-weight:700;font-size:14.5px}
 .ex-cue{color:var(--muted);font-size:14px;margin-top:2px}
+.demo-link{display:inline-block;color:var(--accent);font-weight:700;font-size:13.5px;text-decoration:none;margin-top:5px;padding:2px 0}
+.demo-link:hover,.demo-link:focus-visible{text-decoration:underline}
+.warm-row{cursor:pointer}
+.warm-row .demo-link{margin-top:3px}
+.block-label .demo-link{margin:0 2px;font-size:12.5px;text-transform:none;letter-spacing:0}
 .sets{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
 .set-field label{display:block;font-size:11.5px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;margin-bottom:3px}
 .set-field input{width:100%;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);padding:9px 10px;font-size:15px;font-family:inherit;min-height:44px}
@@ -2090,6 +2095,72 @@ var TESTS = [
   {name:"Trap bar deadlift — best set of 5 (lb)",how:"Pre: Week 1 · Post: Week 9"},
   {name:"Goblet squat — best set of 8 (lb)",how:"Pre: Week 2 · Post: Week 10"}
 ];
+/* Instagram demo reels — one per exercise, keyed by exact exercise name.
+   Exercises with no entry here get no link. */
+var VIDEOS = {
+  "Trap bar deadlift": {"url": "https://www.instagram.com/reel/DM4cxaszgFk/", "account": "@bft_international"},
+  "Goblet squat (DB or KB)": {"url": "https://www.instagram.com/reel/DKua3U5xXGJ/", "account": "@jcmartinezfit"},
+  "Broad jump": {"url": "https://www.instagram.com/reel/DUmAwSlAYu8/", "account": "@justin.zimmer61"},
+  "Box jump (low box)": {"url": "https://www.instagram.com/reel/DYw-VdnPANq/", "account": "@akash_hiit"},
+  "Hamstring walkouts": {"url": "https://www.instagram.com/reel/DYi6IsLP_7t/", "account": "@primalpatterns"},
+  "Landmine squat to press": {"url": "https://www.instagram.com/reel/DZ5DdKZhgMc/", "account": "@pt.sach"},
+  "Half-kneeling landmine press": {"url": "https://www.instagram.com/reel/DY88_vrMzRy/", "account": "@peakperformance_sportsrehab"},
+  "Push-up": {"url": "https://www.instagram.com/reel/DIgf27pK9D4/", "account": "@vineeth_nair_official_"},
+  "Single-arm DB row": {"url": "https://www.instagram.com/reel/DZgCt99TcN5/", "account": "@shuru_100"},
+  "Band pull-apart": {"url": "https://www.instagram.com/reel/DUJMzMziYdV/", "account": "@defrancosgym"},
+  "Band row": {"url": "https://www.instagram.com/reel/DZhaCTbNrxj/", "account": "@malicoach.move"},
+  "Band face pull": {"url": "https://www.instagram.com/reel/DOlWOeAEWGt/", "account": "@bjgaddour"},
+  "DB bench press": {"url": "https://www.instagram.com/reel/DYZ7s4qOdid/", "account": "@arielyu.fit"},
+  "DB shoulder press": {"url": "https://www.instagram.com/reel/DZaQTL-uaQZ/", "account": "@bodybyfrank"},
+  "DB step-up": {"url": "https://www.instagram.com/reel/DV0gjktDUA4/", "account": "@zavis1"},
+  "KB Romanian deadlift": {"url": "https://www.instagram.com/reel/DW8BPsoTCSg/", "account": "@grow.with.akanksha"},
+  "Kettlebell deadlift": {"url": "https://www.instagram.com/reel/DKfEkmEx468/", "account": "@fitbodybootcamp"},
+  "Glute bridge (DB on hips)": {"url": "https://www.instagram.com/reel/Dc4xpoPt5Tu/", "account": "@coachingotf"},
+  "Glute bridge hold": {"url": "https://www.instagram.com/reel/DZUwDAZgrUL/", "account": "@abhi.fit.raho"},
+  "Inverted row (bar in rack)": {"url": "https://www.instagram.com/reel/DXuK2GqAPL2/", "account": "@coachleeboyce"},
+  "Lateral lunge": {"url": "https://www.instagram.com/reel/DISSq4gS4ge/", "account": "@deliciouslyfitnhealthy"},
+  "Squat jump (bodyweight)": {"url": "https://www.instagram.com/reel/DJsdoJ_y3o_/", "account": "@svelte_training"},
+  "Pallof press (band)": {"url": "https://www.instagram.com/reel/DZvCsviOyjN/", "account": "@summit_pandh"},
+  "Wall sit": {"url": "https://www.instagram.com/p/DYBsvEJDY7P/", "account": "@soulfit_283"},
+  "Tibialis raise": {"url": "https://www.instagram.com/reel/DKiPbuvh2x1/", "account": "@knee.ability.narine"},
+  "Calf raise (3 s down)": {"url": "https://www.instagram.com/reel/DU6HEYjgaX4/", "account": "@brandon.hale_"},
+  "Single-leg calf raise on step": {"url": "https://www.instagram.com/reel/DYW-RFUsnzV/", "account": "@brockashby"},
+  "Side plank": {"url": "https://www.instagram.com/reel/DVQ3p7CE-oa/", "account": "@fitifylab"},
+  "Front plank": {"url": "https://www.instagram.com/reel/DTaWt0fD6st/", "account": "@alex_goes_fit_"},
+  "Dead bug": {"url": "https://www.instagram.com/reel/DemfQfkDIK2/", "account": "@muscleguide_en"},
+  "Bird dog": {"url": "https://www.instagram.com/reel/DZ0YBAzondJ/", "account": "@wearemindsetfitness"},
+  "Hollow hold": {"url": "https://www.instagram.com/reel/DTuiwhECmwD/", "account": "@james_linzz"},
+  "Band ankle 4-way": {"url": "https://www.instagram.com/reel/DTboYPWDwvV/", "account": "@tailoredfit"},
+  "Band lateral walks": {"url": "https://www.instagram.com/reel/DULgMGciYyB/", "account": "@dynamictriathlete"},
+  "Walking lunges": {"url": "https://www.instagram.com/reel/DZm-6gNusLU/", "account": "@shafitness__"},
+  "Bodyweight good mornings": {"url": "https://www.instagram.com/reel/DGBE9jOzyxZ/", "account": "@rishabhtelang"},
+  "Bodyweight squats": {"url": "https://www.instagram.com/reel/DWE3Szck-Wa/", "account": "@onepeloton"},
+  "Leg swings": {"url": "https://www.instagram.com/reel/DFFkT6kR60a/", "account": "@ian_mcclurg_learn_perform_"},
+  "Bleacher step-ups": {"url": "https://www.instagram.com/reel/DGddSLJo4Ne/", "account": "@neromma"},
+  "A-skips": {"url": "https://www.instagram.com/reel/DSL8uwjDN6A/", "account": "@jasonrotger"},
+  "Power skips (20 m)": {"url": "https://www.instagram.com/reel/DIv7exIOL1T/", "account": "@roxroycato"},
+  "Pogo hops": {"url": "https://www.instagram.com/reel/DNED1GtJuED/", "account": "@darustrong"},
+  "Side shuffle + carioca": {"url": "https://www.instagram.com/reel/DPG0jPzESjJ/", "account": "@bjgaddour"},
+  "10 m start": {"url": "https://www.instagram.com/reel/DUs-ntfDmiz/", "account": "@lawrencel.o.johnson"},
+  "Flying 20 m sprint": {"url": "https://www.instagram.com/reel/Dfzx__ZlYUJ/", "account": "@lawrencel.o.johnson"},
+  "5-10-5 shuttle": {"url": "https://www.instagram.com/reel/DMNwJ4junWj/", "account": "@0routez"},
+  "Band-resisted sprint (15 m)": {"url": "https://www.instagram.com/reel/DH5FXvfOVDo/", "account": "@jona.tou"}
+};
+function videoFor(name){
+  if (VIDEOS[name]) return VIDEOS[name];
+  /* A few program names carry a trailing annotation in parentheses that is not
+     part of the exercise name itself — "(time each rep)", "(knee down OK)".
+     Retry with that annotation stripped; names that are video keys in their own
+     right (e.g. "Calf raise (3 s down)") already matched exactly above. */
+  var base = name.replace(/\s*\([^)]*\)\s*$/, "");
+  if (base !== name && VIDEOS[base]) return VIDEOS[base];
+  return null;
+}
+function demoLinkHtml(name){
+  var v = videoFor(name);
+  if (!v) return "";
+  return '<a class="demo-link" href="'+v.url+'" target="_blank" rel="noopener" title="Instagram demo by '+v.account+'">Watch demo</a>';
+}
 
 /* Persistent state — saved to on-device localStorage the moment anything changes,
    and restored exactly as left when the app is closed and reopened. */
@@ -2258,10 +2329,16 @@ function openWorkout(w, day){
   var wu=$("wo-warmup"); wu.innerHTML="";
   warmupFor(w,day).forEach(function(item, idx){
     var id=key+"|wu"+idx;
-    var row=document.createElement("button");
+    var row=document.createElement("div");
     row.className="warm-row"+(state.warmDone[id]?" is-done":"");
-    row.innerHTML='<span class="check">✓</span><span class="wt"><b>'+esc(item[0])+'</b><span>'+esc(item[1])+'</span></span>';
-    row.addEventListener("click", function(){ state.warmDone[id]=!state.warmDone[id]; saveState(); row.classList.toggle("is-done", !!state.warmDone[id]); });
+    row.setAttribute("role","button");
+    row.setAttribute("tabindex","0");
+    row.innerHTML='<span class="check">✓</span><span class="wt"><b>'+esc(item[0])+'</b><span>'+esc(item[1])+'</span>'+demoLinkHtml(item[0])+'</span>';
+    function toggleWarm(){ state.warmDone[id]=!state.warmDone[id]; saveState(); row.classList.toggle("is-done", !!state.warmDone[id]); }
+    row.addEventListener("click", toggleWarm);
+    row.addEventListener("keydown", function(e){ if(e.key==="Enter"||e.key===" "){ e.preventDefault(); toggleWarm(); } });
+    var wlink=row.querySelector(".demo-link");
+    if (wlink) wlink.addEventListener("click", function(e){ e.stopPropagation(); });
     wu.appendChild(row);
   });
   var blocks=$("wo-blocks"); blocks.innerHTML="";
@@ -2278,8 +2355,8 @@ function openWorkout(w, day){
       var lab=document.createElement("h3");
       lab.className="block-label";
       lab.textContent = group==="A" ? (day==="Day 3 – Conditioning" ? "A — Main conditioning" : "A block — Main target") : group==="B" ? "B block — Build" : "C block — Core & tendons";
-      if (day==="Day 3 – Conditioning" && group==="B") lab.innerHTML='B block — Circuit <small>Bleacher step-ups 2×10/side · Push-ups 2×15 · Band row 2×15 · Lateral lunge 2×8/side</small>';
-      if (day==="Day 3 – Conditioning" && group==="C") lab.innerHTML='C block — Core <small>Single-leg calf raise on step 2×15/side · Hollow hold 3×20 s · Band ankle 4-way 1×15 each direction</small>';
+      if (day==="Day 3 – Conditioning" && group==="B") lab.innerHTML='B block — Circuit <small>Bleacher step-ups 2×10/side '+demoLinkHtml("Bleacher step-ups")+' · Push-ups 2×15 '+demoLinkHtml("Push-up")+' · Band row 2×15 '+demoLinkHtml("Band row")+' · Lateral lunge 2×8/side '+demoLinkHtml("Lateral lunge")+'</small>';
+      if (day==="Day 3 – Conditioning" && group==="C") lab.innerHTML='C block — Core <small>Single-leg calf raise on step 2×15/side '+demoLinkHtml("Single-leg calf raise on step")+' · Hollow hold 3×20 s '+demoLinkHtml("Hollow hold")+' · Band ankle 4-way 1×15 each direction '+demoLinkHtml("Band ankle 4-way")+'</small>';
       blocks.appendChild(lab);
     }
     var id=key+"|ex"+idx;
@@ -2294,7 +2371,7 @@ function openWorkout(w, day){
       setsHtml+='<div class="set-field"><label>'+unit+'</label><input type="text" inputmode="decimal" autocomplete="off" data-ex="'+id+'" data-set="'+s+'" placeholder="'+(isTimed(ex.name,ex.rx)?"sec":"lb × reps")+'" value="'+esc(state.logs[id][s]||"")+'"></div>';
     }
     setsHtml+="</div>";
-    card.innerHTML='<div class="ex-top"><span class="ex-block">'+esc(ex.block)+'</span><div class="ex-head"><div class="ex-name">'+esc(ex.name)+'</div><div class="ex-rx">'+esc(ex.rx)+'</div>'+(cue?'<div class="ex-cue">'+esc(cue)+'</div>':"")+'</div><button class="check" aria-label="Mark exercise done">✓</button></div>'+setsHtml;
+    card.innerHTML='<div class="ex-top"><span class="ex-block">'+esc(ex.block)+'</span><div class="ex-head"><div class="ex-name">'+esc(ex.name)+'</div><div class="ex-rx">'+esc(ex.rx)+'</div>'+(cue?'<div class="ex-cue">'+esc(cue)+'</div>':"")+demoLinkHtml(ex.name)+'</div><button class="check" aria-label="Mark exercise done">✓</button></div>'+setsHtml;
     var chk=card.querySelector(".check");
     chk.addEventListener("click", function(){ state.doneEx[id]=!state.doneEx[id]; saveState(); card.classList.toggle("is-done", !!state.doneEx[id]); });
     blocks.appendChild(card);
