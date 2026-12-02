@@ -1,0 +1,2431 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>Offseason Power &amp; Speed</title>
+<script id="hatch-space-target">
+    (() => {
+      const params = new URLSearchParams(location.hash.slice(1));
+      const root = document.documentElement;
+      if (params.get("hatch_target") === "tv") root.dataset.hatchTarget = "tv";
+      const widget = params.get("hatch_view") === "widget";
+      root.dataset.hatchView = widget ? "widget" : "app";
+      if (widget) {
+        root.dataset.hatchWidget = params.get("hatch_widget") || "default";
+        root.dataset.hatchInstance = params.get("hatch_instance") || "";
+        const sizes = ["small", "medium", "large", "watch", "watch_round"];
+        root.dataset.hatchSize = sizes.includes(params.get("hatch_size")) ? params.get("hatch_size") : "small";
+        const style = document.createElement("style");
+        style.textContent = 'html[data-hatch-view="widget"], html[data-hatch-view="widget"] body { background: transparent; }';
+        document.head.prepend(style);
+      }
+    })();
+  </script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f4f5f1; --card:#ffffff; --card2:#eef0e9; --ink:#161916; --muted:#5d655d;
+  --line:#dde0d6; --accent:#e4571d; --accent-soft:#fdeee6; --good:#177245; --good-soft:#e3f2e8;
+  --chip:#e8eae2; --shadow:0 1px 3px rgba(20,25,20,.08);
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --bg:#121411; --card:#1b1e1a; --card2:#232723; --ink:#f1f3ee; --muted:#a7aea4;
+    --line:#2e332c; --accent:#ff7a3d; --accent-soft:#3a2417; --good:#4cc07e; --good-soft:#173325;
+    --chip:#262b25; --shadow:0 1px 3px rgba(0,0,0,.4);
+  }
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Barlow",system-ui,-apple-system,sans-serif;font-size:16px;line-height:1.45}
+button,[role="button"],select,summary,input:not([type="checkbox"],[type="radio"]){min-height:2.75rem}
+button{font-family:inherit;cursor:pointer}
+h1,h2,h3,.cond{font-family:"Barlow Condensed","Barlow",sans-serif;letter-spacing:.01em}
+.wrap{max-width:680px;margin:0 auto;padding:16px 16px 96px}
+.view{display:none}
+.view.active{display:block}
+
+/* ---------- Home ---------- */
+.hero{background:var(--ink);color:#f4f5f1;border-radius:18px;padding:20px;margin-bottom:14px}
+@media (prefers-color-scheme: dark){.hero{background:#232723}}
+.hero .kicker{font-size:12px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:#ffb08a;margin:0 0 4px}
+.hero h1{font-size:34px;line-height:1.02;margin:0 0 6px;font-weight:700;text-transform:uppercase}
+.hero p{margin:0;color:#c9cdc4;font-size:15px}
+.hero-stats{display:flex;gap:10px;margin-top:16px}
+.hstat{flex:1;background:rgba(255,255,255,.08);border-radius:12px;padding:10px 12px}
+.hstat b{display:block;font-family:"Barlow Condensed",sans-serif;font-size:26px;line-height:1}
+.hstat span{font-size:12px;color:#c9cdc4;font-weight:600}
+.progress-track{height:8px;background:rgba(255,255,255,.15);border-radius:99px;margin-top:14px;overflow:hidden}
+.progress-fill{height:100%;background:var(--accent);border-radius:99px;width:0%;transition:width .3s}
+.next-up{margin-top:12px;font-size:14px}
+.next-up b{color:#ffb08a}
+
+.section-title{font-size:20px;font-weight:600;text-transform:uppercase;margin:22px 0 4px}
+.section-sub{color:var(--muted);font-size:14px;margin:0 0 10px}
+.week-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+.week-btn{border:1.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:12px;padding:8px 2px;text-align:center;box-shadow:var(--shadow)}
+.week-btn .wn{font-family:"Barlow Condensed",sans-serif;font-size:22px;font-weight:700;line-height:1;display:block}
+.week-btn .wf{font-size:11px;font-weight:600;color:var(--muted);display:block;margin-top:2px}
+.week-btn .wd{font-size:10px;color:var(--good);font-weight:700;display:block;min-height:13px}
+.week-btn.sel{border-color:var(--accent);background:var(--accent-soft)}
+.week-btn.sel .wf{color:var(--accent)}
+
+.day-card{display:block;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin:10px 0;box-shadow:var(--shadow);color:var(--ink)}
+.day-card:active{transform:scale(.99)}
+.day-top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.day-card h3{font-size:24px;margin:0;font-weight:700;text-transform:uppercase}
+.day-meta{color:var(--muted);font-size:13.5px;font-weight:600}
+.day-main{margin:8px 0 0;font-size:15px}
+.day-main b{color:var(--accent)}
+.pill{display:inline-block;font-size:11.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;padding:4px 9px;border-radius:99px;background:var(--chip);color:var(--muted);white-space:nowrap}
+.pill.done{background:var(--good-soft);color:var(--good)}
+.pill.now{background:var(--accent-soft);color:var(--accent)}
+.day-foot{display:flex;justify-content:space-between;align-items:center;margin-top:12px}
+.start-label{font-weight:700;color:var(--accent);font-size:15px}
+
+.map-row{display:flex;gap:10px;padding:10px 12px;background:var(--card);border:1px solid var(--line);border-radius:12px;margin:6px 0;align-items:center;width:100%;text-align:left;color:var(--ink)}
+.map-row .mw{font-family:"Barlow Condensed",sans-serif;font-weight:700;font-size:20px;min-width:34px}
+.map-row .mp{flex:1;font-size:14px}
+.map-row .mp small{display:block;color:var(--muted);font-size:12.5px}
+.map-row.sel{border-color:var(--accent)}
+.map-check{color:var(--good);font-weight:700;font-size:14px;min-width:44px;text-align:right}
+
+.home-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+.big-btn{border:none;border-radius:14px;padding:14px;font-size:16px;font-weight:700;background:var(--card);border:1px solid var(--line);color:var(--ink);box-shadow:var(--shadow)}
+.big-btn.primary{background:var(--accent);color:#fff;border-color:var(--accent)}
+.note-line{color:var(--muted);font-size:13px;text-align:center;margin-top:10px}
+
+/* ---------- Workout ---------- */
+.back-btn{background:none;border:none;color:var(--accent);font-weight:700;font-size:16px;padding:8px 0;min-height:44px}
+.workout-head h2{font-size:32px;margin:2px 0 2px;text-transform:uppercase;line-height:1.05}
+.workout-head .sub{color:var(--muted);font-weight:600;font-size:14.5px;margin:0}
+.plan-box{background:var(--accent-soft);border-radius:14px;padding:14px 16px;margin:14px 0}
+.plan-box h3{margin:0 0 4px;font-size:18px;text-transform:uppercase;color:var(--accent)}
+.plan-box p{margin:0;font-size:15px}
+.plan-box .target{margin-top:6px;font-weight:700}
+.block-label{font-family:"Barlow Condensed",sans-serif;font-size:15px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin:20px 0 2px}
+.block-label small{letter-spacing:0;text-transform:none;font-family:"Barlow",sans-serif;font-weight:500}
+.warm-row,.ex-card{background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow)}
+.warm-row{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:10px 12px;margin:6px 0;color:var(--ink)}
+.warm-row .wt{flex:1}
+.warm-row .wt b{display:block;font-size:15.5px}
+.warm-row .wt span{color:var(--muted);font-size:13.5px}
+.check{flex:none;width:34px;height:34px;border-radius:50%;border:2px solid var(--line);background:transparent;color:transparent;font-size:17px;line-height:1;display:flex;align-items:center;justify-content:center;padding:0;min-height:34px}
+.is-done .check{background:var(--good);border-color:var(--good);color:#fff}
+.is-done .wt b,.is-done .ex-name{text-decoration:line-through;opacity:.55}
+.ex-card{padding:14px;margin:8px 0}
+.ex-top{display:flex;gap:10px;align-items:flex-start}
+.ex-block{font-family:"Barlow Condensed",sans-serif;font-weight:700;background:var(--ink);color:#f4f5f1;border-radius:8px;padding:3px 8px;font-size:15px;flex:none;margin-top:2px}
+@media (prefers-color-scheme: dark){.ex-block{background:#f1f3ee;color:#161916}}
+.ex-head{flex:1;min-width:0}
+.ex-name{font-weight:700;font-size:17px;line-height:1.25}
+.ex-rx{color:var(--accent);font-weight:700;font-size:14.5px}
+.ex-cue{color:var(--muted);font-size:14px;margin-top:2px}
+.sets{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
+.set-field label{display:block;font-size:11.5px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;margin-bottom:3px}
+.set-field input{width:100%;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);padding:9px 10px;font-size:15px;font-family:inherit;min-height:44px}
+.set-field input:focus{outline:none;border-color:var(--accent)}
+.log-hint{font-size:13px;color:var(--muted);margin:4px 0 0}
+.effort-row{display:flex;gap:8px}
+.effort-btn{flex:1;border:1.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:12px;font-weight:700;font-size:15px;padding:10px}
+.effort-btn.sel{border-color:var(--accent);background:var(--accent-soft);color:var(--accent)}
+.notes-input{width:100%;border:1.5px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);padding:12px;font-size:15px;font-family:inherit;min-height:64px}
+.finish-btn{width:100%;border:none;background:var(--accent);color:#fff;font-size:18px;font-weight:700;border-radius:14px;padding:16px;margin-top:18px}
+.finish-btn.done-state{background:var(--good)}
+
+/* ---------- Tests / Guide ---------- */
+.test-card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin:8px 0;box-shadow:var(--shadow)}
+.test-card h3{margin:0;font-size:19px}
+.test-card .how{color:var(--muted);font-size:13.5px;margin:2px 0 10px}
+.test-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+.test-grid label{display:block;font-size:11.5px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;margin-bottom:3px}
+.test-grid input{width:100%;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);padding:9px;font-size:15px;font-family:inherit;min-height:44px}
+.test-change{display:flex;align-items:flex-end;font-weight:700;font-size:16px;padding-bottom:10px;color:var(--good)}
+.guide-card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin:10px 0;box-shadow:var(--shadow)}
+.guide-card h3{margin:0 0 6px;font-size:20px;text-transform:uppercase}
+.guide-card p,.guide-card li{font-size:15px}
+.guide-card ul{margin:6px 0;padding-left:20px}
+.guide-card li{margin:5px 0}
+
+/* ---------- Bottom nav / toast ---------- */
+.tabbar{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);display:flex;z-index:20;padding-bottom:env(safe-area-inset-bottom)}
+.tabbar button{flex:1;background:none;border:none;color:var(--muted);font-weight:700;font-size:13px;padding:10px 4px 12px;min-height:52px}
+.tabbar button .tic{display:block;font-size:19px;line-height:1.1}
+.tabbar button.sel{color:var(--accent)}
+.toast{position:fixed;left:50%;transform:translateX(-50%) translateY(20px);bottom:84px;background:var(--ink);color:#f4f5f1;padding:12px 18px;border-radius:12px;font-weight:600;font-size:15px;opacity:0;pointer-events:none;transition:.25s;z-index:30;max-width:88vw;text-align:center}
+@media (prefers-color-scheme: dark){.toast{background:#f1f3ee;color:#161916}}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+/* ---------- Widget ---------- */
+#widget-view{display:none}
+html[data-hatch-view="widget"] #app-view{display:none}
+html[data-hatch-view="widget"] #widget-view{display:flex}
+#widget-view{width:100vw;height:100vh;align-items:center;justify-content:center;padding:10px}
+.widget-card{width:100%;height:100%;background:var(--ink);color:#f4f5f1;border-radius:20px;padding:16px;display:flex;flex-direction:column;justify-content:center;overflow:hidden}
+@media (prefers-color-scheme: dark){.widget-card{background:#232723}}
+.widget-card .wk{font-size:11px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:#ffb08a;margin:0}
+.widget-card .wnum{font-family:"Barlow Condensed",sans-serif;font-size:52px;font-weight:700;line-height:1;margin:2px 0}
+.widget-card .wsub{font-size:13px;color:#c9cdc4;margin:0}
+html[data-hatch-size="small"] .widget-card, html[data-hatch-size="watch"] .widget-card{padding:12px}
+html[data-hatch-size="small"] .widget-card .wk, html[data-hatch-size="watch"] .widget-card .wk{font-size:9.5px;letter-spacing:.08em}
+html[data-hatch-size="small"] .widget-card .wnum, html[data-hatch-size="watch"] .widget-card .wnum{font-size:32px;line-height:1.05}
+html[data-hatch-size="small"] .widget-card .wsub, html[data-hatch-size="watch"] .widget-card .wsub{font-size:11.5px;line-height:1.35}
+html[data-hatch-size="small"] .wsub-extra, html[data-hatch-size="watch"] .wsub-extra{display:none}
+html[data-hatch-size="watch_round"] #widget-view{padding:22px}
+html[data-hatch-size="watch_round"] .widget-card{border-radius:50%;text-align:center;align-items:center}
+@media (max-width:380px){.sets{grid-template-columns:repeat(2,1fr)}.week-grid{grid-template-columns:repeat(5,1fr)}}
+</style>
+</head>
+<body>
+
+<div id="app-view">
+<main class="wrap">
+
+  <!-- ============ HOME ============ -->
+  <section id="view-home" class="view active">
+    <div class="hero">
+      <p class="kicker">College Soccer · Beginner-Friendly</p>
+      <h1>Offseason Power &amp; Speed</h1>
+      <p>10 weeks · 3 days a week. Power first, then speed, then conditioning. Odd weeks hit the hamstrings, even weeks hit the quads.</p>
+      <div class="hero-stats">
+        <div class="hstat"><b id="stat-done">0 / 30</b><span>Workouts done</span></div>
+        <div class="hstat"><b id="stat-sets">0</b><span>Sets logged</span></div>
+        <div class="hstat"><b>3×</b><span>Days per week</span></div>
+      </div>
+      <div class="progress-track"><div class="progress-fill" id="progress-fill"></div></div>
+      <p class="next-up" id="next-up"></p>
+    </div>
+
+    <h2 class="section-title">Pick your week</h2>
+    <p class="section-sub">Leave at least one rest day between sessions — Mon / Wed / Fri works well. Week 7 is a light deload. Week 10 is retest week.</p>
+    <div class="week-grid" id="week-grid"></div>
+
+    <h2 class="section-title" id="week-heading">Week 1</h2>
+    <p class="section-sub" id="week-sub"></p>
+    <div id="day-list"></div>
+
+    <div class="home-actions">
+      <button class="big-btn" id="btn-tests">Testing — Week 1 vs 10</button>
+      <button class="big-btn" id="btn-guide">How it works</button>
+    </div>
+    <button class="big-btn primary" id="btn-download" style="width:100%;margin-top:10px">Download my log (.txt)</button>
+    <p class="note-line">Saved automatically on this device — your log is here when you close and reopen the app. Download a copy anytime as a backup.</p>
+
+    <h2 class="section-title">10-week map</h2>
+    <div id="map-list"></div>
+  </section>
+
+  <!-- ============ WORKOUT ============ -->
+  <section id="view-workout" class="view">
+    <button class="back-btn" id="btn-back">← Back to home</button>
+    <div class="workout-head">
+      <h2 id="wo-title">Day 1 — Power</h2>
+      <p class="sub" id="wo-sub"></p>
+    </div>
+    <div id="wo-plan"></div>
+
+    <h3 class="block-label">Warm-up <small>— never skip it. Tap each one off.</small></h3>
+    <div id="wo-warmup"></div>
+
+    <div id="wo-blocks"></div>
+
+    <h3 class="block-label">How hard was today?</h3>
+    <div class="effort-row" id="wo-effort">
+      <button class="effort-btn" data-effort="Easy">Easy</button>
+      <button class="effort-btn" data-effort="Medium">Medium</button>
+      <button class="effort-btn" data-effort="Hard">Hard</button>
+    </div>
+
+    <h3 class="block-label">Notes</h3>
+    <textarea class="notes-input" id="wo-notes" placeholder="Anything to remember — a sore spot, a weight that felt easy…" rows="2"></textarea>
+
+    <button class="finish-btn" id="btn-finish">Finish workout ✓</button>
+    <p class="note-line">Sharp or joint pain = stop and tell a coach. Normal soreness is fine.</p>
+  </section>
+
+  <!-- ============ TESTS ============ -->
+  <section id="view-tests" class="view">
+    <button class="back-btn" data-go-home>← Back to home</button>
+    <div class="workout-head">
+      <h2>Testing</h2>
+      <p class="sub">Week 1 vs Week 10 · Test on fresh legs, after the full warm-up. Speed and jump tests run on Day 2; the conditioning test runs on Day 3.</p>
+    </div>
+    <div id="test-list"></div>
+    <button class="big-btn primary" id="btn-download2" style="width:100%;margin-top:10px">Download my log (.txt)</button>
+  </section>
+
+  <!-- ============ GUIDE ============ -->
+  <section id="view-guide" class="view">
+    <button class="back-btn" data-go-home>← Back to home</button>
+    <div class="workout-head">
+      <h2>How it works</h2>
+      <p class="sub">Straight from the program booklet.</p>
+    </div>
+    <div class="guide-card">
+      <h3>Every session</h3>
+      <ul>
+        <li><b>Warm-up</b> — 3–4 exercises. Never skip.</li>
+        <li><b>A block</b> — the main target, 2–3 exercises as a superset.</li>
+        <li><b>B block</b> — other areas, 3–4 exercises as a superset.</li>
+        <li><b>C block</b> — core, tendons and small muscles, 2–3 exercises as a superset.</li>
+      </ul>
+      <p><b>Superset:</b> do A1, then A2, then A3, then rest. Repeat for all sets. Rest 30–60 seconds between exercises and 2–3 minutes after each A-block round.</p>
+    </div>
+    <div class="guide-card">
+      <h3>Picking a weight</h3>
+      <p>Choose a weight you could lift 2–3 more times with good form. If every rep looked good last week, add 5–10 lb. Form beats weight, always. New to lifting? Start light — empty bar, light dumbbells — and learn the movement first. Coaches demo each exercise in Week 1.</p>
+      <p><b>/side</b> means that many reps on each side.</p>
+    </div>
+    <div class="guide-card">
+      <h3>Jumps &amp; sprints</h3>
+      <p>Every rep at full speed. Walk back for full rest — about 1 minute per 10 m. If you slow down, end the set.</p>
+    </div>
+    <div class="guide-card">
+      <h3>Logging</h3>
+      <p>Write weight × reps in each set box (example: <b>225 × 5</b>). Write sprint and run times to the tenth of a second (example: <b>1.84</b>).</p>
+      <p>On Day 1, the last set of the main lift is your best set — that’s the one that counts for testing.</p>
+    </div>
+    <div class="guide-card">
+      <h3>The weeks</h3>
+      <ul>
+        <li><b>Weeks 1–3</b> — Foundation. Week 1 includes your baseline tests.</li>
+        <li><b>Weeks 4–6</b> — Strength-power.</li>
+        <li><b>Week 7</b> — Deload. Everything is light on purpose.</li>
+        <li><b>Weeks 8–9</b> — Peak power + speed.</li>
+        <li><b>Week 10</b> — Retest + taper. Beat your Week 1 numbers.</li>
+      </ul>
+    </div>
+  </section>
+
+</main>
+
+<nav class="tabbar" aria-label="Main">
+  <button id="tab-home" class="sel"><span class="tic">⌂</span>Home</button>
+  <button id="tab-tests"><span class="tic">◷</span>Testing</button>
+  <button id="tab-guide"><span class="tic">?</span>Guide</button>
+</nav>
+<div class="toast" id="toast"></div>
+</div>
+
+<!-- ============ WIDGET ============ -->
+<section id="widget-view" aria-label="Offseason Power and Speed summary">
+  <div class="widget-card">
+    <p class="wk">Offseason Power &amp; Speed</p>
+    <p class="wnum">10 weeks</p>
+    <p class="wsub">3 days a week · Power · Speed · Conditioning<span class="wsub-extra"><br>Start with Week 1, Day 1 — Power.</span></p>
+  </div>
+</section>
+
+<script>
+"use strict";
+var PROGRAM = [
+{
+"w": 1,
+"focus": "Hamstring",
+"day": "Day 1 \u2013 Power",
+"block": "A1",
+"name": "Trap bar deadlift",
+"rx": "3\u00d75 (last set = best set of 5, log it)"
+},
+{
+"w": 1,
+"focus": "Hamstring",
+"day": "Day 1 \u2013 Power",
+"block": "A2",
+"name": "Broad jump",
+"rx": "3\u00d73"
+},
+{
+"w": 1,
+"focus": "Hamstring",
+"day": "Day 1 \u2013 Power",
+"block": "A3",
+"name": "Hamstring walkouts",
+"rx": "2\u00d76"
+},
+{
+"w": 1,
+"focus": "Hamstring",
+"day": "Day 1 \u2013 Power",
+"block": "B1",
+"name": "Landmine squat to press",
+"rx": "3\u00d76"
+},
+{
+"w": 1,
+"focus": "Hamstring",
+"day": "Day 1 \u2013 Power",
+"block": "B2",
+"name": "Push-up",
+"rx": "3\u00d78"
+},
+{
+"w": 1,
+"focus": "Hamstring",
+"day": "Day 1 \u2013 Power",
+"block": "B3",
+"name": "Single-arm DB row",
+"rx": "3\u00d710/side"
+},
+{
+"w": 1,
+"focus": "Hamstring",
+"day": "Day 1 \u2013 Power",
+"block": "B4",
+"name": "Band pull-apart",
+"rx": "2\u00d715"
+},
+{
+"w": 1,
+"focus": "Hamstring",
+"day": "Day 1 \u2013 Power",
+"block": "C1",
+"name": "Side plank (knee down OK)",
+"rx": "2\u00d720 s/side"
+},
+{
+"w": 1,
+"focus": "Hamstring",
+"day": "Day 1 \u2013 Power",
+"block": "C2",
+"name": "Front plank",
+"rx": "2\u00d720 s"
+},
+{
+"w": 1,
+"focus": "Hamstring",
+"day": "Day 1 \u2013 Power",
+"block": "C3",
+"name": "Calf raise (3 s down)",
+"rx": "2\u00d715"
+},
+{
+"w": 1,
+"focus": "Hamstring",
+"day": "Day 2 \u2013 Speed",
+"block": "A1",
+"name": "Flying 20 m sprint (time each rep)",
+"rx": "4 reps (after baseline tests)"
+},
+{
+"w": 1,
+"focus": "Hamstring",
+"day": "Day 2 \u2013 Speed",
+"block": "A2",
+"name": "Power skips (20 m)",
+"rx": "3 reps"
+},
+{
+"w": 1,
+"focus": "Hamstring",
+"day": "Day 2 \u2013 Speed",
+"block": "B1",
+"name": "Glute bridge (DB on hips)",
+"rx": "3\u00d710"
+},
+{
+"w": 1,
+"focus": "Hamstring",
+"day": "Day 2 \u2013 Speed",
+"block": "B2",
+"name": "Kettlebell deadlift",
+"rx": "3\u00d78"
+},
+{
+"w": 1,
+"focus": "Hamstring",
+"day": "Day 2 \u2013 Speed",
+"block": "B3",
+"name": "DB shoulder press",
+"rx": "3\u00d78"
+},
+{
+"w": 1,
+"focus": "Hamstring",
+"day": "Day 2 \u2013 Speed",
+"block": "B4",
+"name": "Band row",
+"rx": "3\u00d710"
+},
+{
+"w": 1,
+"focus": "Hamstring",
+"day": "Day 2 \u2013 Speed",
+"block": "C1",
+"name": "Glute bridge hold",
+"rx": "2\u00d730 s"
+},
+{
+"w": 1,
+"focus": "Hamstring",
+"day": "Day 2 \u2013 Speed",
+"block": "C2",
+"name": "Side plank",
+"rx": "2\u00d720 s/side"
+},
+{
+"w": 1,
+"focus": "Hamstring",
+"day": "Day 2 \u2013 Speed",
+"block": "C3",
+"name": "Pogo hops",
+"rx": "2\u00d715"
+},
+{
+"w": 1,
+"focus": "Hamstring",
+"day": "Day 3 \u2013 Conditioning",
+"block": "A",
+"name": "Yo-Yo IR1 level / 1.5-mile time",
+"rx": "1 test"
+},
+{
+"w": 2,
+"focus": "Quad",
+"day": "Day 1 \u2013 Power",
+"block": "A1",
+"name": "Goblet squat (DB or KB)",
+"rx": "3\u00d78 (last set = best set of 8, log it)"
+},
+{
+"w": 2,
+"focus": "Quad",
+"day": "Day 1 \u2013 Power",
+"block": "A2",
+"name": "Box jump (low box)",
+"rx": "3\u00d73"
+},
+{
+"w": 2,
+"focus": "Quad",
+"day": "Day 1 \u2013 Power",
+"block": "A3",
+"name": "DB step-up",
+"rx": "2\u00d78/side"
+},
+{
+"w": 2,
+"focus": "Quad",
+"day": "Day 1 \u2013 Power",
+"block": "B1",
+"name": "Half-kneeling landmine press",
+"rx": "3\u00d76/side"
+},
+{
+"w": 2,
+"focus": "Quad",
+"day": "Day 1 \u2013 Power",
+"block": "B2",
+"name": "DB bench press",
+"rx": "3\u00d710"
+},
+{
+"w": 2,
+"focus": "Quad",
+"day": "Day 1 \u2013 Power",
+"block": "B3",
+"name": "Inverted row (bar in rack)",
+"rx": "3\u00d78"
+},
+{
+"w": 2,
+"focus": "Quad",
+"day": "Day 1 \u2013 Power",
+"block": "B4",
+"name": "KB Romanian deadlift",
+"rx": "3\u00d710"
+},
+{
+"w": 2,
+"focus": "Quad",
+"day": "Day 1 \u2013 Power",
+"block": "C1",
+"name": "Wall sit",
+"rx": "2\u00d730 s"
+},
+{
+"w": 2,
+"focus": "Quad",
+"day": "Day 1 \u2013 Power",
+"block": "C2",
+"name": "Tibialis raise",
+"rx": "2\u00d715"
+},
+{
+"w": 2,
+"focus": "Quad",
+"day": "Day 1 \u2013 Power",
+"block": "C3",
+"name": "Pallof press (band)",
+"rx": "2\u00d710/side"
+},
+{
+"w": 2,
+"focus": "Quad",
+"day": "Day 2 \u2013 Speed",
+"block": "A1",
+"name": "10 m start (time each rep)",
+"rx": "6 reps"
+},
+{
+"w": 2,
+"focus": "Quad",
+"day": "Day 2 \u2013 Speed",
+"block": "A2",
+"name": "Band-resisted sprint (15 m)",
+"rx": "4 reps"
+},
+{
+"w": 2,
+"focus": "Quad",
+"day": "Day 2 \u2013 Speed",
+"block": "A3",
+"name": "5-10-5 shuttle (time each rep)",
+"rx": "3 reps"
+},
+{
+"w": 2,
+"focus": "Quad",
+"day": "Day 2 \u2013 Speed",
+"block": "B1",
+"name": "Squat jump (bodyweight)",
+"rx": "3\u00d75"
+},
+{
+"w": 2,
+"focus": "Quad",
+"day": "Day 2 \u2013 Speed",
+"block": "B2",
+"name": "Lateral lunge",
+"rx": "2\u00d78/side"
+},
+{
+"w": 2,
+"focus": "Quad",
+"day": "Day 2 \u2013 Speed",
+"block": "B3",
+"name": "Push-up",
+"rx": "3\u00d710"
+},
+{
+"w": 2,
+"focus": "Quad",
+"day": "Day 2 \u2013 Speed",
+"block": "B4",
+"name": "Band face pull",
+"rx": "3\u00d715"
+},
+{
+"w": 2,
+"focus": "Quad",
+"day": "Day 2 \u2013 Speed",
+"block": "C1",
+"name": "Dead bug",
+"rx": "2\u00d78/side"
+},
+{
+"w": 2,
+"focus": "Quad",
+"day": "Day 2 \u2013 Speed",
+"block": "C2",
+"name": "Side plank",
+"rx": "2\u00d720 s/side"
+},
+{
+"w": 2,
+"focus": "Quad",
+"day": "Day 2 \u2013 Speed",
+"block": "C3",
+"name": "Bird dog",
+"rx": "2\u00d78/side"
+},
+{
+"w": 2,
+"focus": "Quad",
+"day": "Day 3 \u2013 Conditioning",
+"block": "A",
+"name": "400 m (time each rep)",
+"rx": "6 reps"
+},
+{
+"w": 3,
+"focus": "Hamstring",
+"day": "Day 1 \u2013 Power",
+"block": "A1",
+"name": "Trap bar deadlift",
+"rx": "3\u00d78"
+},
+{
+"w": 3,
+"focus": "Hamstring",
+"day": "Day 1 \u2013 Power",
+"block": "A2",
+"name": "Broad jump",
+"rx": "4\u00d73"
+},
+{
+"w": 3,
+"focus": "Hamstring",
+"day": "Day 1 \u2013 Power",
+"block": "A3",
+"name": "Hamstring walkouts",
+"rx": "3\u00d76"
+},
+{
+"w": 3,
+"focus": "Hamstring",
+"day": "Day 1 \u2013 Power",
+"block": "B1",
+"name": "Landmine squat to press",
+"rx": "3\u00d76"
+},
+{
+"w": 3,
+"focus": "Hamstring",
+"day": "Day 1 \u2013 Power",
+"block": "B2",
+"name": "Push-up",
+"rx": "3\u00d710"
+},
+{
+"w": 3,
+"focus": "Hamstring",
+"day": "Day 1 \u2013 Power",
+"block": "B3",
+"name": "Single-arm DB row",
+"rx": "3\u00d710/side"
+},
+{
+"w": 3,
+"focus": "Hamstring",
+"day": "Day 1 \u2013 Power",
+"block": "B4",
+"name": "Band pull-apart",
+"rx": "3\u00d715"
+},
+{
+"w": 3,
+"focus": "Hamstring",
+"day": "Day 1 \u2013 Power",
+"block": "C1",
+"name": "Side plank (knee down OK)",
+"rx": "2\u00d725 s/side"
+},
+{
+"w": 3,
+"focus": "Hamstring",
+"day": "Day 1 \u2013 Power",
+"block": "C2",
+"name": "Front plank",
+"rx": "2\u00d730 s"
+},
+{
+"w": 3,
+"focus": "Hamstring",
+"day": "Day 1 \u2013 Power",
+"block": "C3",
+"name": "Calf raise (3 s down)",
+"rx": "3\u00d715"
+},
+{
+"w": 3,
+"focus": "Hamstring",
+"day": "Day 2 \u2013 Speed",
+"block": "A1",
+"name": "Flying 20 m sprint (time each rep)",
+"rx": "5 reps"
+},
+{
+"w": 3,
+"focus": "Hamstring",
+"day": "Day 2 \u2013 Speed",
+"block": "A2",
+"name": "Power skips (20 m)",
+"rx": "3 reps"
+},
+{
+"w": 3,
+"focus": "Hamstring",
+"day": "Day 2 \u2013 Speed",
+"block": "B1",
+"name": "Glute bridge (DB on hips)",
+"rx": "3\u00d710"
+},
+{
+"w": 3,
+"focus": "Hamstring",
+"day": "Day 2 \u2013 Speed",
+"block": "B2",
+"name": "Kettlebell deadlift",
+"rx": "3\u00d78"
+},
+{
+"w": 3,
+"focus": "Hamstring",
+"day": "Day 2 \u2013 Speed",
+"block": "B3",
+"name": "DB shoulder press",
+"rx": "3\u00d78"
+},
+{
+"w": 3,
+"focus": "Hamstring",
+"day": "Day 2 \u2013 Speed",
+"block": "B4",
+"name": "Band row",
+"rx": "3\u00d712"
+},
+{
+"w": 3,
+"focus": "Hamstring",
+"day": "Day 2 \u2013 Speed",
+"block": "C1",
+"name": "Glute bridge hold",
+"rx": "3\u00d730 s"
+},
+{
+"w": 3,
+"focus": "Hamstring",
+"day": "Day 2 \u2013 Speed",
+"block": "C2",
+"name": "Side plank",
+"rx": "3\u00d725 s/side"
+},
+{
+"w": 3,
+"focus": "Hamstring",
+"day": "Day 2 \u2013 Speed",
+"block": "C3",
+"name": "Pogo hops",
+"rx": "3\u00d720"
+},
+{
+"w": 3,
+"focus": "Hamstring",
+"day": "Day 3 \u2013 Conditioning",
+"block": "A",
+"name": "Stadium sections (time each)",
+"rx": "8 sections"
+},
+{
+"w": 3,
+"focus": "Hamstring",
+"day": "Day 3 \u2013 Conditioning",
+"block": "A",
+"name": "200 m (time each rep)",
+"rx": "4 reps"
+},
+{
+"w": 4,
+"focus": "Quad",
+"day": "Day 1 \u2013 Power",
+"block": "A1",
+"name": "Goblet squat (DB or KB)",
+"rx": "3\u00d78"
+},
+{
+"w": 4,
+"focus": "Quad",
+"day": "Day 1 \u2013 Power",
+"block": "A2",
+"name": "Box jump (low box)",
+"rx": "4\u00d73"
+},
+{
+"w": 4,
+"focus": "Quad",
+"day": "Day 1 \u2013 Power",
+"block": "A3",
+"name": "DB step-up",
+"rx": "3\u00d78/side"
+},
+{
+"w": 4,
+"focus": "Quad",
+"day": "Day 1 \u2013 Power",
+"block": "B1",
+"name": "Half-kneeling landmine press",
+"rx": "3\u00d76/side"
+},
+{
+"w": 4,
+"focus": "Quad",
+"day": "Day 1 \u2013 Power",
+"block": "B2",
+"name": "DB bench press",
+"rx": "3\u00d78"
+},
+{
+"w": 4,
+"focus": "Quad",
+"day": "Day 1 \u2013 Power",
+"block": "B3",
+"name": "Inverted row (bar in rack)",
+"rx": "3\u00d78"
+},
+{
+"w": 4,
+"focus": "Quad",
+"day": "Day 1 \u2013 Power",
+"block": "B4",
+"name": "KB Romanian deadlift",
+"rx": "3\u00d710"
+},
+{
+"w": 4,
+"focus": "Quad",
+"day": "Day 1 \u2013 Power",
+"block": "C1",
+"name": "Wall sit",
+"rx": "3\u00d730 s"
+},
+{
+"w": 4,
+"focus": "Quad",
+"day": "Day 1 \u2013 Power",
+"block": "C2",
+"name": "Tibialis raise",
+"rx": "2\u00d720"
+},
+{
+"w": 4,
+"focus": "Quad",
+"day": "Day 1 \u2013 Power",
+"block": "C3",
+"name": "Pallof press (band)",
+"rx": "3\u00d710/side"
+},
+{
+"w": 4,
+"focus": "Quad",
+"day": "Day 2 \u2013 Speed",
+"block": "A1",
+"name": "10 m start (time each rep)",
+"rx": "6 reps"
+},
+{
+"w": 4,
+"focus": "Quad",
+"day": "Day 2 \u2013 Speed",
+"block": "A2",
+"name": "Band-resisted sprint (15 m)",
+"rx": "5 reps"
+},
+{
+"w": 4,
+"focus": "Quad",
+"day": "Day 2 \u2013 Speed",
+"block": "A3",
+"name": "5-10-5 shuttle (time each rep)",
+"rx": "4 reps"
+},
+{
+"w": 4,
+"focus": "Quad",
+"day": "Day 2 \u2013 Speed",
+"block": "B1",
+"name": "Squat jump (bodyweight)",
+"rx": "3\u00d75"
+},
+{
+"w": 4,
+"focus": "Quad",
+"day": "Day 2 \u2013 Speed",
+"block": "B2",
+"name": "Lateral lunge",
+"rx": "3\u00d78/side"
+},
+{
+"w": 4,
+"focus": "Quad",
+"day": "Day 2 \u2013 Speed",
+"block": "B3",
+"name": "Push-up",
+"rx": "3\u00d712"
+},
+{
+"w": 4,
+"focus": "Quad",
+"day": "Day 2 \u2013 Speed",
+"block": "B4",
+"name": "Band face pull",
+"rx": "3\u00d715"
+},
+{
+"w": 4,
+"focus": "Quad",
+"day": "Day 2 \u2013 Speed",
+"block": "C1",
+"name": "Dead bug",
+"rx": "3\u00d78/side"
+},
+{
+"w": 4,
+"focus": "Quad",
+"day": "Day 2 \u2013 Speed",
+"block": "C2",
+"name": "Side plank",
+"rx": "2\u00d725 s/side"
+},
+{
+"w": 4,
+"focus": "Quad",
+"day": "Day 2 \u2013 Speed",
+"block": "C3",
+"name": "Bird dog",
+"rx": "3\u00d78/side"
+},
+{
+"w": 4,
+"focus": "Quad",
+"day": "Day 3 \u2013 Conditioning",
+"block": "A",
+"name": "Ladder up: 200/400/600/800",
+"rx": "4 reps"
+},
+{
+"w": 4,
+"focus": "Quad",
+"day": "Day 3 \u2013 Conditioning",
+"block": "A",
+"name": "Ladder down: 600/400/200",
+"rx": "3 reps"
+},
+{
+"w": 5,
+"focus": "Hamstring",
+"day": "Day 1 \u2013 Power",
+"block": "A1",
+"name": "Trap bar deadlift",
+"rx": "4\u00d76"
+},
+{
+"w": 5,
+"focus": "Hamstring",
+"day": "Day 1 \u2013 Power",
+"block": "A2",
+"name": "Broad jump",
+"rx": "4\u00d73"
+},
+{
+"w": 5,
+"focus": "Hamstring",
+"day": "Day 1 \u2013 Power",
+"block": "A3",
+"name": "Hamstring walkouts",
+"rx": "3\u00d78"
+},
+{
+"w": 5,
+"focus": "Hamstring",
+"day": "Day 1 \u2013 Power",
+"block": "B1",
+"name": "Landmine squat to press",
+"rx": "3\u00d76"
+},
+{
+"w": 5,
+"focus": "Hamstring",
+"day": "Day 1 \u2013 Power",
+"block": "B2",
+"name": "Push-up",
+"rx": "3\u00d712"
+},
+{
+"w": 5,
+"focus": "Hamstring",
+"day": "Day 1 \u2013 Power",
+"block": "B3",
+"name": "Single-arm DB row",
+"rx": "3\u00d710/side"
+},
+{
+"w": 5,
+"focus": "Hamstring",
+"day": "Day 1 \u2013 Power",
+"block": "B4",
+"name": "Band pull-apart",
+"rx": "3\u00d715"
+},
+{
+"w": 5,
+"focus": "Hamstring",
+"day": "Day 1 \u2013 Power",
+"block": "C1",
+"name": "Side plank (knee down OK)",
+"rx": "3\u00d725 s/side"
+},
+{
+"w": 5,
+"focus": "Hamstring",
+"day": "Day 1 \u2013 Power",
+"block": "C2",
+"name": "Front plank",
+"rx": "3\u00d730 s"
+},
+{
+"w": 5,
+"focus": "Hamstring",
+"day": "Day 1 \u2013 Power",
+"block": "C3",
+"name": "Calf raise (3 s down)",
+"rx": "3\u00d715"
+},
+{
+"w": 5,
+"focus": "Hamstring",
+"day": "Day 2 \u2013 Speed",
+"block": "A1",
+"name": "Flying 20 m sprint (time each rep)",
+"rx": "6 reps"
+},
+{
+"w": 5,
+"focus": "Hamstring",
+"day": "Day 2 \u2013 Speed",
+"block": "A2",
+"name": "Power skips (20 m)",
+"rx": "4 reps"
+},
+{
+"w": 5,
+"focus": "Hamstring",
+"day": "Day 2 \u2013 Speed",
+"block": "B1",
+"name": "Glute bridge (DB on hips)",
+"rx": "3\u00d712"
+},
+{
+"w": 5,
+"focus": "Hamstring",
+"day": "Day 2 \u2013 Speed",
+"block": "B2",
+"name": "Kettlebell deadlift",
+"rx": "3\u00d710"
+},
+{
+"w": 5,
+"focus": "Hamstring",
+"day": "Day 2 \u2013 Speed",
+"block": "B3",
+"name": "DB shoulder press",
+"rx": "3\u00d710"
+},
+{
+"w": 5,
+"focus": "Hamstring",
+"day": "Day 2 \u2013 Speed",
+"block": "B4",
+"name": "Band row",
+"rx": "3\u00d712"
+},
+{
+"w": 5,
+"focus": "Hamstring",
+"day": "Day 2 \u2013 Speed",
+"block": "C1",
+"name": "Glute bridge hold",
+"rx": "3\u00d740 s"
+},
+{
+"w": 5,
+"focus": "Hamstring",
+"day": "Day 2 \u2013 Speed",
+"block": "C2",
+"name": "Side plank",
+"rx": "3\u00d730 s/side"
+},
+{
+"w": 5,
+"focus": "Hamstring",
+"day": "Day 2 \u2013 Speed",
+"block": "C3",
+"name": "Pogo hops",
+"rx": "3\u00d720"
+},
+{
+"w": 5,
+"focus": "Hamstring",
+"day": "Day 3 \u2013 Conditioning",
+"block": "A",
+"name": "15/15s: meters per rep (avg)",
+"rx": "2 \u00d7 8 min"
+},
+{
+"w": 5,
+"focus": "Hamstring",
+"day": "Day 3 \u2013 Conditioning",
+"block": "A",
+"name": "120 yd (time each rep)",
+"rx": "6 reps"
+},
+{
+"w": 6,
+"focus": "Quad",
+"day": "Day 1 \u2013 Power",
+"block": "A1",
+"name": "Goblet squat (DB or KB)",
+"rx": "4\u00d76"
+},
+{
+"w": 6,
+"focus": "Quad",
+"day": "Day 1 \u2013 Power",
+"block": "A2",
+"name": "Box jump (low box)",
+"rx": "4\u00d73"
+},
+{
+"w": 6,
+"focus": "Quad",
+"day": "Day 1 \u2013 Power",
+"block": "A3",
+"name": "DB step-up",
+"rx": "3\u00d78/side"
+},
+{
+"w": 6,
+"focus": "Quad",
+"day": "Day 1 \u2013 Power",
+"block": "B1",
+"name": "Half-kneeling landmine press",
+"rx": "3\u00d76/side"
+},
+{
+"w": 6,
+"focus": "Quad",
+"day": "Day 1 \u2013 Power",
+"block": "B2",
+"name": "DB bench press",
+"rx": "3\u00d78"
+},
+{
+"w": 6,
+"focus": "Quad",
+"day": "Day 1 \u2013 Power",
+"block": "B3",
+"name": "Inverted row (bar in rack)",
+"rx": "3\u00d710"
+},
+{
+"w": 6,
+"focus": "Quad",
+"day": "Day 1 \u2013 Power",
+"block": "B4",
+"name": "KB Romanian deadlift",
+"rx": "3\u00d78"
+},
+{
+"w": 6,
+"focus": "Quad",
+"day": "Day 1 \u2013 Power",
+"block": "C1",
+"name": "Wall sit",
+"rx": "3\u00d740 s"
+},
+{
+"w": 6,
+"focus": "Quad",
+"day": "Day 1 \u2013 Power",
+"block": "C2",
+"name": "Tibialis raise",
+"rx": "2\u00d720"
+},
+{
+"w": 6,
+"focus": "Quad",
+"day": "Day 1 \u2013 Power",
+"block": "C3",
+"name": "Pallof press (band)",
+"rx": "3\u00d710/side"
+},
+{
+"w": 6,
+"focus": "Quad",
+"day": "Day 2 \u2013 Speed",
+"block": "A1",
+"name": "10 m start (time each rep)",
+"rx": "8 reps"
+},
+{
+"w": 6,
+"focus": "Quad",
+"day": "Day 2 \u2013 Speed",
+"block": "A2",
+"name": "Band-resisted sprint (15 m)",
+"rx": "5 reps"
+},
+{
+"w": 6,
+"focus": "Quad",
+"day": "Day 2 \u2013 Speed",
+"block": "A3",
+"name": "5-10-5 shuttle (time each rep)",
+"rx": "4 reps"
+},
+{
+"w": 6,
+"focus": "Quad",
+"day": "Day 2 \u2013 Speed",
+"block": "B1",
+"name": "Squat jump (bodyweight)",
+"rx": "4\u00d75"
+},
+{
+"w": 6,
+"focus": "Quad",
+"day": "Day 2 \u2013 Speed",
+"block": "B2",
+"name": "Lateral lunge",
+"rx": "3\u00d78/side"
+},
+{
+"w": 6,
+"focus": "Quad",
+"day": "Day 2 \u2013 Speed",
+"block": "B3",
+"name": "Push-up",
+"rx": "3\u00d712"
+},
+{
+"w": 6,
+"focus": "Quad",
+"day": "Day 2 \u2013 Speed",
+"block": "B4",
+"name": "Band face pull",
+"rx": "3\u00d715"
+},
+{
+"w": 6,
+"focus": "Quad",
+"day": "Day 2 \u2013 Speed",
+"block": "C1",
+"name": "Dead bug",
+"rx": "3\u00d710/side"
+},
+{
+"w": 6,
+"focus": "Quad",
+"day": "Day 2 \u2013 Speed",
+"block": "C2",
+"name": "Side plank",
+"rx": "3\u00d725 s/side"
+},
+{
+"w": 6,
+"focus": "Quad",
+"day": "Day 2 \u2013 Speed",
+"block": "C3",
+"name": "Bird dog",
+"rx": "3\u00d710/side"
+},
+{
+"w": 6,
+"focus": "Quad",
+"day": "Day 3 \u2013 Conditioning",
+"block": "A",
+"name": "Stadium sections (time each)",
+"rx": "10 sections"
+},
+{
+"w": 6,
+"focus": "Quad",
+"day": "Day 3 \u2013 Conditioning",
+"block": "A",
+"name": "150 m (time each rep)",
+"rx": "6 reps"
+},
+{
+"w": 7,
+"focus": "Hamstring",
+"day": "Day 1 \u2013 Power",
+"block": "A1",
+"name": "Trap bar deadlift",
+"rx": "2\u00d76 (light)"
+},
+{
+"w": 7,
+"focus": "Hamstring",
+"day": "Day 1 \u2013 Power",
+"block": "A2",
+"name": "Broad jump",
+"rx": "2\u00d73"
+},
+{
+"w": 7,
+"focus": "Hamstring",
+"day": "Day 1 \u2013 Power",
+"block": "A3",
+"name": "Hamstring walkouts",
+"rx": "2\u00d76"
+},
+{
+"w": 7,
+"focus": "Hamstring",
+"day": "Day 1 \u2013 Power",
+"block": "B1",
+"name": "Landmine squat to press",
+"rx": "2\u00d76"
+},
+{
+"w": 7,
+"focus": "Hamstring",
+"day": "Day 1 \u2013 Power",
+"block": "B2",
+"name": "Push-up",
+"rx": "2\u00d710"
+},
+{
+"w": 7,
+"focus": "Hamstring",
+"day": "Day 1 \u2013 Power",
+"block": "B3",
+"name": "Single-arm DB row",
+"rx": "2\u00d78/side"
+},
+{
+"w": 7,
+"focus": "Hamstring",
+"day": "Day 1 \u2013 Power",
+"block": "B4",
+"name": "Band pull-apart",
+"rx": "2\u00d715"
+},
+{
+"w": 7,
+"focus": "Hamstring",
+"day": "Day 1 \u2013 Power",
+"block": "C1",
+"name": "Side plank (knee down OK)",
+"rx": "2\u00d720 s/side"
+},
+{
+"w": 7,
+"focus": "Hamstring",
+"day": "Day 1 \u2013 Power",
+"block": "C2",
+"name": "Front plank",
+"rx": "2\u00d720 s"
+},
+{
+"w": 7,
+"focus": "Hamstring",
+"day": "Day 1 \u2013 Power",
+"block": "C3",
+"name": "Calf raise (3 s down)",
+"rx": "2\u00d715"
+},
+{
+"w": 7,
+"focus": "Hamstring",
+"day": "Day 2 \u2013 Speed",
+"block": "A1",
+"name": "Flying 20 m sprint (time each rep)",
+"rx": "3 reps"
+},
+{
+"w": 7,
+"focus": "Hamstring",
+"day": "Day 2 \u2013 Speed",
+"block": "A2",
+"name": "Power skips (20 m)",
+"rx": "2 reps"
+},
+{
+"w": 7,
+"focus": "Hamstring",
+"day": "Day 2 \u2013 Speed",
+"block": "B1",
+"name": "Glute bridge (DB on hips)",
+"rx": "2\u00d710"
+},
+{
+"w": 7,
+"focus": "Hamstring",
+"day": "Day 2 \u2013 Speed",
+"block": "B2",
+"name": "Kettlebell deadlift",
+"rx": "2\u00d78"
+},
+{
+"w": 7,
+"focus": "Hamstring",
+"day": "Day 2 \u2013 Speed",
+"block": "B3",
+"name": "DB shoulder press",
+"rx": "2\u00d78"
+},
+{
+"w": 7,
+"focus": "Hamstring",
+"day": "Day 2 \u2013 Speed",
+"block": "B4",
+"name": "Band row",
+"rx": "2\u00d710"
+},
+{
+"w": 7,
+"focus": "Hamstring",
+"day": "Day 2 \u2013 Speed",
+"block": "C1",
+"name": "Glute bridge hold",
+"rx": "2\u00d730 s"
+},
+{
+"w": 7,
+"focus": "Hamstring",
+"day": "Day 2 \u2013 Speed",
+"block": "C2",
+"name": "Side plank",
+"rx": "2\u00d720 s/side"
+},
+{
+"w": 7,
+"focus": "Hamstring",
+"day": "Day 2 \u2013 Speed",
+"block": "C3",
+"name": "Pogo hops",
+"rx": "2\u00d715"
+},
+{
+"w": 7,
+"focus": "Hamstring",
+"day": "Day 3 \u2013 Conditioning",
+"block": "A",
+"name": "400 m (time each rep)",
+"rx": "4 reps"
+},
+{
+"w": 7,
+"focus": "Hamstring",
+"day": "Day 3 \u2013 Conditioning",
+"block": "A",
+"name": "100 m strides",
+"rx": "4 reps"
+},
+{
+"w": 8,
+"focus": "Quad",
+"day": "Day 1 \u2013 Power",
+"block": "A1",
+"name": "Goblet squat (DB or KB)",
+"rx": "4\u00d76"
+},
+{
+"w": 8,
+"focus": "Quad",
+"day": "Day 1 \u2013 Power",
+"block": "A2",
+"name": "Box jump (low box)",
+"rx": "4\u00d73"
+},
+{
+"w": 8,
+"focus": "Quad",
+"day": "Day 1 \u2013 Power",
+"block": "A3",
+"name": "DB step-up",
+"rx": "3\u00d76/side"
+},
+{
+"w": 8,
+"focus": "Quad",
+"day": "Day 1 \u2013 Power",
+"block": "B1",
+"name": "Half-kneeling landmine press",
+"rx": "3\u00d75/side"
+},
+{
+"w": 8,
+"focus": "Quad",
+"day": "Day 1 \u2013 Power",
+"block": "B2",
+"name": "DB bench press",
+"rx": "3\u00d76"
+},
+{
+"w": 8,
+"focus": "Quad",
+"day": "Day 1 \u2013 Power",
+"block": "B3",
+"name": "Inverted row (bar in rack)",
+"rx": "3\u00d710"
+},
+{
+"w": 8,
+"focus": "Quad",
+"day": "Day 1 \u2013 Power",
+"block": "B4",
+"name": "KB Romanian deadlift",
+"rx": "3\u00d78"
+},
+{
+"w": 8,
+"focus": "Quad",
+"day": "Day 1 \u2013 Power",
+"block": "C1",
+"name": "Wall sit",
+"rx": "3\u00d745 s"
+},
+{
+"w": 8,
+"focus": "Quad",
+"day": "Day 1 \u2013 Power",
+"block": "C2",
+"name": "Tibialis raise",
+"rx": "2\u00d720"
+},
+{
+"w": 8,
+"focus": "Quad",
+"day": "Day 1 \u2013 Power",
+"block": "C3",
+"name": "Pallof press (band)",
+"rx": "3\u00d712/side"
+},
+{
+"w": 8,
+"focus": "Quad",
+"day": "Day 2 \u2013 Speed",
+"block": "A1",
+"name": "10 m start (time each rep)",
+"rx": "8 reps"
+},
+{
+"w": 8,
+"focus": "Quad",
+"day": "Day 2 \u2013 Speed",
+"block": "A2",
+"name": "Band-resisted sprint (15 m)",
+"rx": "4 reps"
+},
+{
+"w": 8,
+"focus": "Quad",
+"day": "Day 2 \u2013 Speed",
+"block": "A3",
+"name": "5-10-5 shuttle (time each rep)",
+"rx": "4 reps"
+},
+{
+"w": 8,
+"focus": "Quad",
+"day": "Day 2 \u2013 Speed",
+"block": "B1",
+"name": "Squat jump (bodyweight)",
+"rx": "4\u00d75"
+},
+{
+"w": 8,
+"focus": "Quad",
+"day": "Day 2 \u2013 Speed",
+"block": "B2",
+"name": "Lateral lunge",
+"rx": "3\u00d710/side"
+},
+{
+"w": 8,
+"focus": "Quad",
+"day": "Day 2 \u2013 Speed",
+"block": "B3",
+"name": "Push-up",
+"rx": "3\u00d715"
+},
+{
+"w": 8,
+"focus": "Quad",
+"day": "Day 2 \u2013 Speed",
+"block": "B4",
+"name": "Band face pull",
+"rx": "3\u00d715"
+},
+{
+"w": 8,
+"focus": "Quad",
+"day": "Day 2 \u2013 Speed",
+"block": "C1",
+"name": "Dead bug",
+"rx": "3\u00d710/side"
+},
+{
+"w": 8,
+"focus": "Quad",
+"day": "Day 2 \u2013 Speed",
+"block": "C2",
+"name": "Side plank",
+"rx": "3\u00d730 s/side"
+},
+{
+"w": 8,
+"focus": "Quad",
+"day": "Day 2 \u2013 Speed",
+"block": "C3",
+"name": "Bird dog",
+"rx": "3\u00d710/side"
+},
+{
+"w": 8,
+"focus": "Quad",
+"day": "Day 3 \u2013 Conditioning",
+"block": "A",
+"name": "800 m (time each rep)",
+"rx": "5 reps"
+},
+{
+"w": 9,
+"focus": "Hamstring",
+"day": "Day 1 \u2013 Power",
+"block": "A1",
+"name": "Trap bar deadlift",
+"rx": "4\u00d75 (last set = best set of 5, log it)"
+},
+{
+"w": 9,
+"focus": "Hamstring",
+"day": "Day 1 \u2013 Power",
+"block": "A2",
+"name": "Broad jump",
+"rx": "4\u00d73"
+},
+{
+"w": 9,
+"focus": "Hamstring",
+"day": "Day 1 \u2013 Power",
+"block": "A3",
+"name": "Hamstring walkouts",
+"rx": "3\u00d78"
+},
+{
+"w": 9,
+"focus": "Hamstring",
+"day": "Day 1 \u2013 Power",
+"block": "B1",
+"name": "Landmine squat to press",
+"rx": "3\u00d75"
+},
+{
+"w": 9,
+"focus": "Hamstring",
+"day": "Day 1 \u2013 Power",
+"block": "B2",
+"name": "Push-up",
+"rx": "3\u00d712"
+},
+{
+"w": 9,
+"focus": "Hamstring",
+"day": "Day 1 \u2013 Power",
+"block": "B3",
+"name": "Single-arm DB row",
+"rx": "3\u00d710/side"
+},
+{
+"w": 9,
+"focus": "Hamstring",
+"day": "Day 1 \u2013 Power",
+"block": "B4",
+"name": "Band pull-apart",
+"rx": "3\u00d715"
+},
+{
+"w": 9,
+"focus": "Hamstring",
+"day": "Day 1 \u2013 Power",
+"block": "C1",
+"name": "Side plank (knee down OK)",
+"rx": "3\u00d730 s/side"
+},
+{
+"w": 9,
+"focus": "Hamstring",
+"day": "Day 1 \u2013 Power",
+"block": "C2",
+"name": "Front plank",
+"rx": "3\u00d740 s"
+},
+{
+"w": 9,
+"focus": "Hamstring",
+"day": "Day 1 \u2013 Power",
+"block": "C3",
+"name": "Calf raise (3 s down)",
+"rx": "3\u00d720"
+},
+{
+"w": 9,
+"focus": "Hamstring",
+"day": "Day 2 \u2013 Speed",
+"block": "A1",
+"name": "Flying 20 m sprint (time each rep)",
+"rx": "6 reps"
+},
+{
+"w": 9,
+"focus": "Hamstring",
+"day": "Day 2 \u2013 Speed",
+"block": "A2",
+"name": "Power skips (20 m)",
+"rx": "4 reps"
+},
+{
+"w": 9,
+"focus": "Hamstring",
+"day": "Day 2 \u2013 Speed",
+"block": "B1",
+"name": "Glute bridge (DB on hips)",
+"rx": "4\u00d710"
+},
+{
+"w": 9,
+"focus": "Hamstring",
+"day": "Day 2 \u2013 Speed",
+"block": "B2",
+"name": "Kettlebell deadlift",
+"rx": "3\u00d710"
+},
+{
+"w": 9,
+"focus": "Hamstring",
+"day": "Day 2 \u2013 Speed",
+"block": "B3",
+"name": "DB shoulder press",
+"rx": "3\u00d710"
+},
+{
+"w": 9,
+"focus": "Hamstring",
+"day": "Day 2 \u2013 Speed",
+"block": "B4",
+"name": "Band row",
+"rx": "3\u00d715"
+},
+{
+"w": 9,
+"focus": "Hamstring",
+"day": "Day 2 \u2013 Speed",
+"block": "C1",
+"name": "Glute bridge hold",
+"rx": "3\u00d745 s"
+},
+{
+"w": 9,
+"focus": "Hamstring",
+"day": "Day 2 \u2013 Speed",
+"block": "C2",
+"name": "Side plank",
+"rx": "3\u00d735 s/side"
+},
+{
+"w": 9,
+"focus": "Hamstring",
+"day": "Day 2 \u2013 Speed",
+"block": "C3",
+"name": "Pogo hops",
+"rx": "3\u00d725"
+},
+{
+"w": 9,
+"focus": "Hamstring",
+"day": "Day 3 \u2013 Conditioning",
+"block": "A",
+"name": "Stadium sections (time each)",
+"rx": "12 sections"
+},
+{
+"w": 9,
+"focus": "Hamstring",
+"day": "Day 3 \u2013 Conditioning",
+"block": "A",
+"name": "120 yd (time each rep)",
+"rx": "10 reps"
+},
+{
+"w": 10,
+"focus": "Quad",
+"day": "Day 1 \u2013 Power",
+"block": "A1",
+"name": "Goblet squat (DB or KB)",
+"rx": "3\u00d78 (last set = best set of 8, log it)"
+},
+{
+"w": 10,
+"focus": "Quad",
+"day": "Day 1 \u2013 Power",
+"block": "A2",
+"name": "Box jump (low box)",
+"rx": "3\u00d72"
+},
+{
+"w": 10,
+"focus": "Quad",
+"day": "Day 1 \u2013 Power",
+"block": "A3",
+"name": "DB step-up",
+"rx": "2\u00d76/side"
+},
+{
+"w": 10,
+"focus": "Quad",
+"day": "Day 1 \u2013 Power",
+"block": "B1",
+"name": "Half-kneeling landmine press",
+"rx": "2\u00d75/side"
+},
+{
+"w": 10,
+"focus": "Quad",
+"day": "Day 1 \u2013 Power",
+"block": "B2",
+"name": "DB bench press",
+"rx": "2\u00d76"
+},
+{
+"w": 10,
+"focus": "Quad",
+"day": "Day 1 \u2013 Power",
+"block": "B3",
+"name": "Inverted row (bar in rack)",
+"rx": "2\u00d78"
+},
+{
+"w": 10,
+"focus": "Quad",
+"day": "Day 1 \u2013 Power",
+"block": "B4",
+"name": "KB Romanian deadlift",
+"rx": "2\u00d78"
+},
+{
+"w": 10,
+"focus": "Quad",
+"day": "Day 1 \u2013 Power",
+"block": "C1",
+"name": "Wall sit",
+"rx": "2\u00d730 s"
+},
+{
+"w": 10,
+"focus": "Quad",
+"day": "Day 1 \u2013 Power",
+"block": "C2",
+"name": "Tibialis raise",
+"rx": "2\u00d715"
+},
+{
+"w": 10,
+"focus": "Quad",
+"day": "Day 1 \u2013 Power",
+"block": "C3",
+"name": "Pallof press (band)",
+"rx": "2\u00d78/side"
+},
+{
+"w": 10,
+"focus": "Quad",
+"day": "Day 2 \u2013 Speed",
+"block": "A1",
+"name": "10 m start (time each rep)",
+"rx": "RETEST \u2013 Testing page"
+},
+{
+"w": 10,
+"focus": "Quad",
+"day": "Day 2 \u2013 Speed",
+"block": "A3",
+"name": "5-10-5 shuttle (time each rep)",
+"rx": "RETEST \u2013 Testing page"
+},
+{
+"w": 10,
+"focus": "Quad",
+"day": "Day 2 \u2013 Speed",
+"block": "B1",
+"name": "Squat jump (bodyweight)",
+"rx": "2\u00d75"
+},
+{
+"w": 10,
+"focus": "Quad",
+"day": "Day 2 \u2013 Speed",
+"block": "B2",
+"name": "Lateral lunge",
+"rx": "2\u00d76/side"
+},
+{
+"w": 10,
+"focus": "Quad",
+"day": "Day 2 \u2013 Speed",
+"block": "B3",
+"name": "Push-up",
+"rx": "2\u00d710"
+},
+{
+"w": 10,
+"focus": "Quad",
+"day": "Day 2 \u2013 Speed",
+"block": "B4",
+"name": "Band face pull",
+"rx": "2\u00d715"
+},
+{
+"w": 10,
+"focus": "Quad",
+"day": "Day 2 \u2013 Speed",
+"block": "C1",
+"name": "Dead bug",
+"rx": "2\u00d78/side"
+},
+{
+"w": 10,
+"focus": "Quad",
+"day": "Day 2 \u2013 Speed",
+"block": "C2",
+"name": "Side plank",
+"rx": "2\u00d720 s/side"
+},
+{
+"w": 10,
+"focus": "Quad",
+"day": "Day 2 \u2013 Speed",
+"block": "C3",
+"name": "Bird dog",
+"rx": "2\u00d78/side"
+},
+{
+"w": 10,
+"focus": "Quad",
+"day": "Day 3 \u2013 Conditioning",
+"block": "A",
+"name": "Yo-Yo IR1 level / 1.5-mile time",
+"rx": "1 test"
+}
+];
+var WEEK_META = {
+  1:{focus:"Hamstring",phase:"Foundation + baseline tests",day3loc:"Track"},
+  2:{focus:"Quad",phase:"Foundation",day3loc:"Track"},
+  3:{focus:"Hamstring",phase:"Foundation",day3loc:"Stadium"},
+  4:{focus:"Quad",phase:"Strength-power",day3loc:"Track"},
+  5:{focus:"Hamstring",phase:"Strength-power",day3loc:"Field / track"},
+  6:{focus:"Quad",phase:"Strength-power",day3loc:"Stadium"},
+  7:{focus:"Hamstring",phase:"Deload",day3loc:"Track (deload)"},
+  8:{focus:"Quad",phase:"Peak power + speed",day3loc:"Track"},
+  9:{focus:"Hamstring",phase:"Peak power + speed",day3loc:"Stadium + field"},
+  10:{focus:"Quad",phase:"Retest + taper",day3loc:"Track"}
+};
+var DAY_META = {
+  "Day 1 – Power":{short:"Power",loc:"Weight room",time:"60–75 min",blurb:"Lift first, then jump, while you are fresh."},
+  "Day 2 – Speed":{short:"Speed",loc:"Field / turf, then weight room",time:"60–75 min",blurb:"Sprint first, lift after. Rest fully between sprints."},
+  "Day 3 – Conditioning":{short:"Conditioning",loc:"Track or stadium steps",time:"45–60 min",blurb:"Hard intervals at 85–95% effort; walk or jog the rest."}
+};
+var COND_PLAN = {
+  1:{session:"Baseline: Yo-Yo IR1 test (or 1.5-mile run)",target:"Record your level or time — this is the number to beat in Week 10."},
+  2:{session:"6 × 400 m hard but steady, rest 90 s between reps",target:"75–85 s each, all within 3 s of each other."},
+  3:{session:"8 sections up, alternating single-step sprint and double-step bound; walk down = rest. Then 4 × 200 m, rest 60 s",target:"200s in 33–38 s. Sprint up every step (single) or every other step (double); hold the rail if needed."},
+  4:{session:"Ladder 200-400-600-800-600-400-200 m, rest = half the rep time",target:"Match your way-up times on the way down."},
+  5:{session:"2 × 8 min of 15 s on / 15 s off (3 min between sets). Then 6 × 120 yd, rest 40 s",target:"80–90 m per 15 s rep; 120s in 20 s or under."},
+  6:{session:"10 sections rotating: single-step, double-step, lateral left, lateral right. Then 6 × 150 m, rest 45 s",target:"150s in 24–28 s. For lateral sections, face sideways and shuffle up; walk down = rest."},
+  7:{session:"4 × 400 m steady, rest 2 min. Then 4 × 100 m strides",target:"Easy and smooth — this is deload week."},
+  8:{session:"5 × 800 m hard effort, rest 2 min",target:"2:50–3:15 each."},
+  9:{session:"12 sections (same rotation as Week 6). Then 10 × 120 yd, rest 40 s",target:"120s in 19 s or under."},
+  10:{session:"Retest: Yo-Yo IR1 (or 1.5-mile run)",target:"Beat Week 1."}
+};
+var WARMUPS = {
+  "ham-d1":[["Bike or jog","5 min — easy, build to moderate"],["Band lateral walks","2×10 steps each way — band above knees, stay low"],["Walking lunges","2×5/side — tall chest, back knee close to floor"],["Bodyweight good mornings","2×10 — hands on head, push hips back, flat back"]],
+  "quad-d1":[["Bike or jog","5 min — easy, build to moderate"],["Band lateral walks","2×10 steps each way — band above knees, stay low"],["Bodyweight squats","2×10 — sit back, knees out, chest up"],["Leg swings","10 each way/side — hold the rack for balance"]],
+  "ham-d2":[["Jog 400 m + leg swings","Leg swings 10/side, front-back and side-side"],["A-skips","2×20 m — knee up, toe up"],["High knees + butt kicks","2×20 m each — quick and light"],["Build-up runs","3×40 m — easy → fast → almost all-out"]],
+  "quad-d2":[["Jog 400 m + leg swings","Leg swings 10/side, front-back and side-side"],["A-skips","2×20 m — knee up, toe up"],["Side shuffle + carioca","2×20 m each — low hips, quick feet"],["Build-up runs","3×30 m — easy → fast → almost all-out"]],
+  "d3":[["Easy jog","800 m — easy pace"],["Walking lunges, leg swings, hip openers","10 m each — big range"],["A-skips + high knees","2×20 m — tall posture"],["Strides","3×60 m — 70–80%, smooth"]]
+};
+var CUES = {
+  "trap bar deadlift":"Stand in the middle, hips back, chest up, stand tall",
+  "broad jump":"Swing arms, jump forward, land soft and hold 2 s",
+  "hamstring walkouts":"Lie in a bridge, walk heels out 4 steps and back",
+  "landmine squat to press":"Hold bar end at chest, squat, stand and push it up",
+  "push-up":"Body straight; hands on a bench to make it easier",
+  "single-arm db row":"Hand on bench, flat back, pull elbow to hip",
+  "band pull-apart":"Straight arms, squeeze shoulder blades",
+  "side plank":"Straight line head to feet; knee down to make it easier",
+  "front plank":"On elbows, squeeze glutes, don't let hips sag",
+  "calf raise":"Up fast, 3 s down — builds the Achilles",
+  "flying 20 m sprint":"Build for 20 m, then all-out through the next 20 m (timed)",
+  "power skips":"Skip as high and far as you can",
+  "glute bridge":"Feet flat, push hips up, squeeze 1 s",
+  "kettlebell deadlift":"KB between feet, hips back, flat back, stand tall",
+  "db shoulder press":"Stand tall, press straight overhead",
+  "band row":"Band around post, pull elbows back",
+  "glute bridge hold":"Hips up, hold steady",
+  "pogo hops":"Small quick hops on your toes, stiff ankles",
+  "goblet squat":"Hold weight at chest, sit down between heels, stand up fast",
+  "box jump":"Jump up, land soft and quiet, step down",
+  "db step-up":"Whole foot on box, push through the heel",
+  "half-kneeling landmine press":"One knee down, press bar up and out",
+  "db bench press":"Lower slow to chest, press up",
+  "inverted row":"Lie under bar in rack, body straight, pull chest to bar",
+  "kb romanian deadlift":"Soft knees, push hips back until hamstrings stretch, stand",
+  "wall sit":"Back flat on wall, thighs level — builds the knee tendon",
+  "tibialis raise":"Back on wall, heels forward, lift toes — for your shins",
+  "pallof press":"Band to the side, press straight out, don't let it turn you",
+  "10 m start":"Lean forward, push hard, pump arms (timed)",
+  "band-resisted sprint":"Partner holds band at your hips; lean and drive",
+  "5-10-5 shuttle":"Run 5 m, touch line, 10 m back, touch, 5 m through (timed)",
+  "squat jump":"Squat down, jump as high as you can, land soft",
+  "lateral lunge":"Step wide, sit back into one hip, push back",
+  "band face pull":"Pull band to your forehead, elbows high",
+  "dead bug":"Low back flat on floor, opposite arm and leg out slow",
+  "bird dog":"On hands and knees, opposite arm and leg out, hold 2 s"
+};
+var TESTS = [
+  {name:"Body weight (lb)",how:"Before training"},
+  {name:"Broad jump (in)",how:"Best of 3, stick the landing"},
+  {name:"10 m sprint (s)",how:"Best of 2, 2-point start"},
+  {name:"Flying 20 m (s)",how:"20 m build-in, best of 2"},
+  {name:"5-10-5 agility (s)",how:"Best of 2 (1 each direction)"},
+  {name:"Yo-Yo IR1 level (or 1.5-mile time)",how:"Day 3, Weeks 1 and 10"},
+  {name:"Trap bar deadlift — best set of 5 (lb)",how:"Pre: Week 1 · Post: Week 9"},
+  {name:"Goblet squat — best set of 8 (lb)",how:"Pre: Week 2 · Post: Week 10"}
+];
+
+/* Persistent state — saved to on-device localStorage the moment anything changes,
+   and restored exactly as left when the app is closed and reopened. */
+var STORAGE_KEY = "offseason-power-speed-v1";
+function defaultState(){
+  return { week:1, day:null, logs:{}, doneEx:{}, warmDone:{}, completed:{}, effort:{}, notes:{}, tests:{} };
+}
+function loadState(){
+  var base = defaultState();
+  try {
+    var raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return base;
+    var parsed = JSON.parse(raw);
+    if (!parsed || typeof parsed !== "object") return base;
+    if (typeof parsed.week === "number" && parsed.week >= 1 && parsed.week <= 10) base.week = parsed.week;
+    if (parsed.logs && typeof parsed.logs === "object") base.logs = parsed.logs;
+    if (parsed.doneEx && typeof parsed.doneEx === "object") base.doneEx = parsed.doneEx;
+    if (parsed.warmDone && typeof parsed.warmDone === "object") base.warmDone = parsed.warmDone;
+    if (parsed.completed && typeof parsed.completed === "object") base.completed = parsed.completed;
+    if (parsed.effort && typeof parsed.effort === "object") base.effort = parsed.effort;
+    if (parsed.notes && typeof parsed.notes === "object") base.notes = parsed.notes;
+    if (parsed.tests && typeof parsed.tests === "object") base.tests = parsed.tests;
+    return base;
+  } catch(e){
+    return base;
+  }
+}
+var state = loadState();
+function saveState(){
+  try {
+    var toSave = {
+      week: state.week,
+      logs: state.logs,
+      doneEx: state.doneEx,
+      warmDone: state.warmDone,
+      completed: state.completed,
+      effort: state.effort,
+      notes: state.notes,
+      tests: state.tests
+    };
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(toSave));
+  } catch(e){
+    /* Storage full or unavailable (e.g. private mode) — keep the app usable in-session. */
+  }
+}
+
+function $(id){ return document.getElementById(id); }
+function esc(s){ return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;"); }
+function dayKey(w, day){ return "w"+w+"|"+day; }
+function exercisesFor(w, day){ return PROGRAM.filter(function(e){ return e.w===w && e.day===day; }); }
+function cueFor(name){
+  var n = name.toLowerCase().replace(/\(.*?\)/g,"").trim();
+  if (CUES[n]) return CUES[n];
+  if (n.indexOf("side plank")===0) return CUES["side plank"];
+  if (n.indexOf("calf raise")===0) return CUES["calf raise"];
+  if (n.indexOf("inverted row")===0) return CUES["inverted row"];
+  if (n.indexOf("pallof press")===0) return CUES["pallof press"];
+  if (n.indexOf("flying 20 m sprint")===0) return CUES["flying 20 m sprint"];
+  return "";
+}
+function setCount(rx){
+  if (/RETEST/i.test(rx)) return 3;
+  var m = rx.match(/^(\d+)\s*×/); if (m) return Math.min(parseInt(m[1],10),6);
+  m = rx.match(/^(\d+)\s+(reps|sections)/i); if (m) return Math.min(parseInt(m[1],10),6);
+  if (/1 test/i.test(rx)) return 1;
+  m = rx.match(/^(\d+)\s*×\s*8 min/i); if (m) return parseInt(m[1],10);
+  return 3;
+}
+function isTimed(name, rx){
+  return /time each|time each rep|sprint|shuttle|sections|400 m|200 m|800 m|150 m|120 yd|100 m|ladder|15\/15/i.test(name+" "+rx);
+}
+function showView(name){
+  ["home","workout","tests","guide"].forEach(function(v){ $("view-"+v).classList.toggle("active", v===name); });
+  $("tab-home").classList.toggle("sel", name==="home"||name==="workout");
+  $("tab-tests").classList.toggle("sel", name==="tests");
+  $("tab-guide").classList.toggle("sel", name==="guide");
+  window.scrollTo(0,0);
+}
+function toast(msg){
+  var t=$("toast"); t.textContent=msg; t.classList.add("show");
+  setTimeout(function(){ t.classList.remove("show"); },2600);
+}
+
+/* ---------- Home ---------- */
+function renderHome(){
+  var grid=$("week-grid"); grid.innerHTML="";
+  for (var w=1; w<=10; w++){
+    (function(w){
+      var meta=WEEK_META[w];
+      var doneCount=["Day 1 – Power","Day 2 – Speed","Day 3 – Conditioning"].filter(function(d){ return state.completed[dayKey(w,d)]; }).length;
+      var b=document.createElement("button");
+      b.className="week-btn"+(state.week===w?" sel":"");
+      b.innerHTML='<span class="wn">'+w+'</span><span class="wf">'+meta.focus+'</span><span class="wd">'+(doneCount===3?"✓ Done":doneCount>0?doneCount+" / 3 done":"")+'</span>';
+      b.addEventListener("click", function(){ state.week=w; saveState(); renderHome(); });
+      grid.appendChild(b);
+    })(w);
+  }
+  var meta=WEEK_META[state.week];
+  $("week-heading").textContent="Week "+state.week+" — "+meta.focus+" focus";
+  $("week-sub").textContent=meta.phase+" · Day 3 is at the "+meta.day3loc.toLowerCase()+". Tap a day to open it and log your sets.";
+  var list=$("day-list"); list.innerHTML="";
+  ["Day 1 – Power","Day 2 – Speed","Day 3 – Conditioning"].forEach(function(day){
+    var exs=exercisesFor(state.week, day);
+    var dm=DAY_META[day];
+    var loc = day==="Day 3 – Conditioning" ? meta.day3loc : dm.loc;
+    var main = day==="Day 3 – Conditioning" ? COND_PLAN[state.week].session : (exs[0].block+" "+exs[0].name+" — "+exs[0].rx);
+    var done=!!state.completed[dayKey(state.week,day)];
+    var card=document.createElement("button");
+    card.className="day-card";
+    card.innerHTML='<div class="day-top"><h3>'+esc(day.replace(" – "," — "))+'</h3><span class="pill '+(done?"done":"")+'">'+(done?"✓ Done":"Not started")+'</span></div>'
+      +'<div class="day-meta">'+esc(loc)+" · "+dm.time+" · "+(day==="Day 3 – Conditioning" ? "Main session + circuit & core" : exs.length+" exercises")+'</div>'
+      +'<p class="day-main"><b>Main:</b> '+esc(main)+'</p>'
+      +'<p class="day-main" style="color:var(--muted)">'+esc(dm.blurb)+'</p>'
+      +'<div class="day-foot"><span class="day-meta">'+meta.focus+' week</span><span class="start-label">'+(done?"Open again →":"Start workout →")+'</span></div>';
+    card.addEventListener("click", function(){ openWorkout(state.week, day); });
+    list.appendChild(card);
+  });
+  var map=$("map-list"); map.innerHTML="";
+  for (var w2=1; w2<=10; w2++){
+    (function(w){
+      var m=WEEK_META[w];
+      var mainLift = exercisesFor(w,"Day 1 – Power")[0];
+      var doneCount=["Day 1 – Power","Day 2 – Speed","Day 3 – Conditioning"].filter(function(d){ return state.completed[dayKey(w,d)]; }).length;
+      var row=document.createElement("button");
+      row.className="map-row"+(state.week===w?" sel":"");
+      row.innerHTML='<span class="mw">W'+w+'</span><span class="mp"><b>'+m.focus+" · "+m.phase+'</b><small>Day 1: '+esc(mainLift.name+" "+mainLift.rx)+' · Day 3: '+esc(m.day3loc)+'</small></span><span class="map-check">'+(doneCount===3?"✓ 3/3":doneCount>0?doneCount+"/3":"")+'</span>';
+      row.addEventListener("click", function(){ state.week=w; saveState(); renderHome(); window.scrollTo(0,0); });
+      map.appendChild(row);
+    })(w2);
+  }
+  var totalDone=Object.keys(state.completed).length;
+  var setsLogged=0;
+  Object.keys(state.logs).forEach(function(k){ state.logs[k].forEach(function(v){ if(v && String(v).trim()!=="") setsLogged++; }); });
+  $("stat-done").textContent=totalDone+" / 30";
+  $("stat-sets").textContent=setsLogged;
+  $("progress-fill").style.width=Math.round(totalDone/30*100)+"%";
+  var next=null;
+  outer: for (var w3=1; w3<=10; w3++){
+    var days=["Day 1 – Power","Day 2 – Speed","Day 3 – Conditioning"];
+    for (var i=0;i<days.length;i++){ if(!state.completed[dayKey(w3,days[i])]){ next={w:w3,d:days[i]}; break outer; } }
+  }
+  $("next-up").innerHTML = next ? ("<b>Up next:</b> Week "+next.w+" · "+esc(next.d.replace(" – "," — "))+" ("+WEEK_META[next.w].focus+")") : "<b>Program complete.</b> Nice work — compare your Week 10 tests to Week 1.";
+}
+
+/* ---------- Workout ---------- */
+function warmupFor(w, day){
+  if (day==="Day 3 – Conditioning") return WARMUPS.d3;
+  var focus=WEEK_META[w].focus;
+  if (day==="Day 1 – Power") return focus==="Hamstring" ? WARMUPS["ham-d1"] : WARMUPS["quad-d1"];
+  return focus==="Hamstring" ? WARMUPS["ham-d2"] : WARMUPS["quad-d2"];
+}
+function openWorkout(w, day){
+  state.week=w; state.day=day; saveState();
+  var meta=WEEK_META[w], dm=DAY_META[day], key=dayKey(w,day);
+  $("wo-title").textContent=day.replace(" – "," — ")+" · Week "+w;
+  var loc = day==="Day 3 – Conditioning" ? meta.day3loc : dm.loc;
+  $("wo-sub").textContent=meta.focus+" focus · "+meta.phase+" · "+loc+" · "+dm.time;
+  var plan=$("wo-plan");
+  if (day==="Day 3 – Conditioning"){
+    plan.innerHTML='<div class="plan-box"><h3>Today\'s session</h3><p>'+esc(COND_PLAN[w].session)+'</p><p class="target">Target: '+esc(COND_PLAN[w].target)+'</p></div>';
+  } else if (day==="Day 2 – Speed"){
+    plan.innerHTML='<div class="plan-box"><h3>How this day runs</h3><p>'+(meta.focus==="Hamstring" ? "Hamstring weeks train top speed." : "Quad weeks train the first steps and cutting.")+' Sprint first, lift after. Every sprint at full speed — walk back for full rest, about 1 min per 10 m. If you slow down, end the set.</p></div>';
+  } else {
+    plan.innerHTML='<div class="plan-box"><h3>How this day runs</h3><p>Lift first, then jump, while you are fresh. Run each block as a superset: A1 → A2 → A3, rest 30–60 s between exercises, 2–3 min after each A round.</p></div>';
+  }
+  var wu=$("wo-warmup"); wu.innerHTML="";
+  warmupFor(w,day).forEach(function(item, idx){
+    var id=key+"|wu"+idx;
+    var row=document.createElement("button");
+    row.className="warm-row"+(state.warmDone[id]?" is-done":"");
+    row.innerHTML='<span class="check">✓</span><span class="wt"><b>'+esc(item[0])+'</b><span>'+esc(item[1])+'</span></span>';
+    row.addEventListener("click", function(){ state.warmDone[id]=!state.warmDone[id]; saveState(); row.classList.toggle("is-done", !!state.warmDone[id]); });
+    wu.appendChild(row);
+  });
+  var blocks=$("wo-blocks"); blocks.innerHTML="";
+  var exs=exercisesFor(w,day).slice();
+  if (day==="Day 3 – Conditioning"){
+    exs.push({block:"B",name:"Bleacher / field circuit B1–B4 (rounds done)",rx:"2 rounds"});
+    exs.push({block:"C",name:"Core C1–C3 done",rx:"as listed"});
+  }
+  var lastGroup="";
+  exs.forEach(function(ex, idx){
+    var group=ex.block.charAt(0);
+    if (group!==lastGroup){
+      lastGroup=group;
+      var lab=document.createElement("h3");
+      lab.className="block-label";
+      lab.textContent = group==="A" ? (day==="Day 3 – Conditioning" ? "A — Main conditioning" : "A block — Main target") : group==="B" ? "B block — Build" : "C block — Core & tendons";
+      if (day==="Day 3 – Conditioning" && group==="B") lab.innerHTML='B block — Circuit <small>Bleacher step-ups 2×10/side · Push-ups 2×15 · Band row 2×15 · Lateral lunge 2×8/side</small>';
+      if (day==="Day 3 – Conditioning" && group==="C") lab.innerHTML='C block — Core <small>Single-leg calf raise on step 2×15/side · Hollow hold 3×20 s · Band ankle 4-way 1×15 each direction</small>';
+      blocks.appendChild(lab);
+    }
+    var id=key+"|ex"+idx;
+    if (!state.logs[id]) state.logs[id]=[];
+    var n=setCount(ex.rx);
+    var card=document.createElement("div");
+    card.className="ex-card"+(state.doneEx[id]?" is-done":"");
+    var cue=cueFor(ex.name);
+    var setsHtml='<div class="sets">';
+    for (var s=0;s<n;s++){
+      var unit = /test/i.test(ex.rx) ? "Result" : (/reps|sections|rounds/i.test(ex.rx) ? "Rep "+(s+1) : "Set "+(s+1));
+      setsHtml+='<div class="set-field"><label>'+unit+'</label><input type="text" inputmode="decimal" autocomplete="off" data-ex="'+id+'" data-set="'+s+'" placeholder="'+(isTimed(ex.name,ex.rx)?"sec":"lb × reps")+'" value="'+esc(state.logs[id][s]||"")+'"></div>';
+    }
+    setsHtml+="</div>";
+    card.innerHTML='<div class="ex-top"><span class="ex-block">'+esc(ex.block)+'</span><div class="ex-head"><div class="ex-name">'+esc(ex.name)+'</div><div class="ex-rx">'+esc(ex.rx)+'</div>'+(cue?'<div class="ex-cue">'+esc(cue)+'</div>':"")+'</div><button class="check" aria-label="Mark exercise done">✓</button></div>'+setsHtml;
+    var chk=card.querySelector(".check");
+    chk.addEventListener("click", function(){ state.doneEx[id]=!state.doneEx[id]; saveState(); card.classList.toggle("is-done", !!state.doneEx[id]); });
+    blocks.appendChild(card);
+  });
+  var hint=document.createElement("p");
+  hint.className="log-hint";
+  hint.textContent="Log weight × reps in each box (225 × 5). For sprints and runs, log the time in seconds for each rep.";
+  blocks.appendChild(hint);
+  blocks.querySelectorAll("input[data-ex]").forEach(function(inp){
+    inp.addEventListener("input", function(){
+      var id=inp.getAttribute("data-ex"), s=parseInt(inp.getAttribute("data-set"),10);
+      if(!state.logs[id]) state.logs[id]=[];
+      state.logs[id][s]=inp.value;
+      saveState();
+      /* Keep the home counters in sync the next time home renders; also update live if present. */
+      var setsLogged=0;
+      Object.keys(state.logs).forEach(function(k){ state.logs[k].forEach(function(v){ if(v && String(v).trim()!=="") setsLogged++; }); });
+      var sd=document.getElementById("stat-sets"); if(sd) sd.textContent=setsLogged;
+    });
+  });
+  document.querySelectorAll("#wo-effort .effort-btn").forEach(function(b){
+    b.classList.toggle("sel", state.effort[key]===b.getAttribute("data-effort"));
+  });
+  $("wo-notes").value=state.notes[key]||"";
+  var fin=$("btn-finish");
+  fin.textContent = state.completed[key] ? "✓ Done — tap to save changes" : "Finish workout ✓";
+  fin.classList.toggle("done-state", !!state.completed[key]);
+  showView("workout");
+}
+
+/* ---------- Tests ---------- */
+function renderTests(){
+  var list=$("test-list"); list.innerHTML="";
+  TESTS.forEach(function(t, i){
+    if(!state.tests[i]) state.tests[i]={pre:"",post:""};
+    var card=document.createElement("div");
+    card.className="test-card";
+    card.innerHTML='<h3>'+esc(t.name)+'</h3><p class="how">'+esc(t.how)+'</p><div class="test-grid">'
+      +'<div><label>Pre (Wk 1–2)</label><input type="text" inputmode="decimal" data-t="'+i+'" data-when="pre" value="'+esc(state.tests[i].pre)+'"></div>'
+      +'<div><label>Post (Wk 9–10)</label><input type="text" inputmode="decimal" data-t="'+i+'" data-when="post" value="'+esc(state.tests[i].post)+'"></div>'
+      +'<div><label>Change</label><div class="test-change" id="chg-'+i+'">—</div></div></div>';
+    list.appendChild(card);
+  });
+  list.querySelectorAll("input[data-t]").forEach(function(inp){
+    inp.addEventListener("input", function(){
+      var i=inp.getAttribute("data-t");
+      if(!state.tests[i]) state.tests[i]={pre:"",post:""};
+      state.tests[i][inp.getAttribute("data-when")]=inp.value;
+      saveState();
+      updateChange(i);
+    });
+    updateChange(inp.getAttribute("data-t"));
+  });
+}
+function updateChange(i){
+  var el=$("chg-"+i); if(!el) return;
+  var pre=parseFloat(state.tests[i].pre), post=parseFloat(state.tests[i].post);
+  if (isNaN(pre)||isNaN(post)){ el.textContent="—"; return; }
+  var d=Math.round((post-pre)*100)/100;
+  el.textContent=(d>0?"+":"")+d;
+}
+
+/* ---------- Download ---------- */
+function buildLogText(){
+  var lines=["OFFSEASON POWER & SPEED — MY LOG","10 weeks · 3 days/week · College Soccer",""];
+  for (var w=1; w<=10; w++){
+    var meta=WEEK_META[w];
+    ["Day 1 – Power","Day 2 – Speed","Day 3 – Conditioning"].forEach(function(day){
+      var key=dayKey(w,day);
+      var exs=exercisesFor(w,day);
+      var has=false;
+      var body=[];
+      exs.forEach(function(ex, idx){
+        var id=key+"|ex"+idx;
+        var vals=(state.logs[id]||[]).filter(function(v){ return v && String(v).trim()!==""; });
+        if (vals.length){ has=true; body.push("  "+ex.block+" "+ex.name+" ("+ex.rx+"): "+vals.join(" · ")); }
+      });
+      if (state.completed[key] || has || state.effort[key] || state.notes[key]){
+        lines.push("Week "+w+" ("+meta.focus+" · "+meta.phase+") — "+day+(state.completed[key]?" ✓ DONE":""));
+        if (day==="Day 3 – Conditioning") lines.push("  Session: "+COND_PLAN[w].session+" | Target: "+COND_PLAN[w].target);
+        lines = lines.concat(body);
+        if (state.effort[key]) lines.push("  How hard: "+state.effort[key]);
+        if (state.notes[key]) lines.push("  Notes: "+state.notes[key]);
+        lines.push("");
+      }
+    });
+  }
+  lines.push("TESTING — WEEK 1 vs WEEK 10");
+  TESTS.forEach(function(t,i){
+    var v=state.tests[i]||{pre:"",post:""};
+    lines.push("  "+t.name+": Pre "+(v.pre||"—")+" → Post "+(v.post||"—"));
+  });
+  return lines.join("\n");
+}
+function downloadLog(){
+  var blob=new Blob([buildLogText()],{type:"text/plain"});
+  var a=document.createElement("a");
+  a.href=URL.createObjectURL(blob);
+  a.download="offseason-power-speed-log.txt";
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(function(){ URL.revokeObjectURL(a.href); },2000);
+  toast("Log downloaded — keep it with your booklet.");
+}
+
+/* ---------- Wiring ---------- */
+$("btn-back").addEventListener("click", function(){ renderHome(); showView("home"); });
+document.querySelectorAll("[data-go-home]").forEach(function(b){ b.addEventListener("click", function(){ renderHome(); showView("home"); }); });
+$("btn-tests").addEventListener("click", function(){ renderTests(); showView("tests"); });
+$("btn-guide").addEventListener("click", function(){ showView("guide"); });
+$("tab-home").addEventListener("click", function(){ renderHome(); showView("home"); });
+$("tab-tests").addEventListener("click", function(){ renderTests(); showView("tests"); });
+$("tab-guide").addEventListener("click", function(){ showView("guide"); });
+$("btn-download").addEventListener("click", downloadLog);
+$("btn-download2").addEventListener("click", downloadLog);
+document.querySelectorAll("#wo-effort .effort-btn").forEach(function(b){
+  b.addEventListener("click", function(){
+    var key=dayKey(state.week, state.day);
+    state.effort[key]=b.getAttribute("data-effort");
+    saveState();
+    document.querySelectorAll("#wo-effort .effort-btn").forEach(function(x){ x.classList.toggle("sel", x===b); });
+  });
+});
+$("wo-notes").addEventListener("input", function(){ state.notes[dayKey(state.week, state.day)]=$("wo-notes").value; saveState(); });
+$("btn-finish").addEventListener("click", function(){
+  var key=dayKey(state.week, state.day);
+  state.completed[key]=true;
+  saveState();
+  toast("Week "+state.week+" · "+state.day.replace(" – "," — ")+" done. Nice work.");
+  renderHome(); showView("home");
+});
+renderHome();
+</script>
+</body>
+</html>
