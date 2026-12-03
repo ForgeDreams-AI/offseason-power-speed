@@ -136,6 +136,13 @@ h1,h2,h3,.cond{font-family:"Barlow Condensed","Barlow",sans-serif;letter-spacing
 .set-field label{display:block;font-size:11.5px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;margin-bottom:3px}
 .set-field input{width:100%;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);padding:9px 10px;font-size:15px;font-family:inherit;min-height:44px}
 .set-field input:focus{outline:none;border-color:var(--accent)}
+.run-rows{margin-top:10px;border-top:1px solid var(--line)}
+.run-row{display:flex;align-items:center;gap:12px;padding:8px 0;border-bottom:1px solid var(--line)}
+.run-row:last-child{border-bottom:none}
+.run-label{flex:1;font-weight:600;font-size:15.5px}
+.run-row input{flex:none;width:118px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);padding:9px 10px;font-size:15px;font-family:inherit;min-height:44px}
+.run-row input:focus{outline:none;border-color:var(--accent)}
+.run-row.wide input{flex:1;width:auto;min-width:0}
 .log-hint{font-size:13px;color:var(--muted);margin:4px 0 0}
 .effort-row{display:flex;gap:8px}
 .effort-btn{flex:1;border:1.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:12px;font-weight:700;font-size:15px;padding:10px}
@@ -2232,6 +2239,34 @@ function setCount(rx){
 function isTimed(name, rx){
   return /time each|time each rep|sprint|shuttle|sections|400 m|200 m|800 m|150 m|120 yd|100 m|ladder|15\/15/i.test(name+" "+rx);
 }
+/* Day 3 A-block: one listed row per rep/interval, in running terms only —
+   a time in seconds, a distance in meters, or the Yo-Yo result. Row order
+   matches the old set-box order, so data-set indices (and saved logs) line up. */
+function day3RunRows(ex){
+  var name=ex.name;
+  if (/Yo-Yo/i.test(name)) return [{label:"Result", ph:"Level or time (e.g. 16.2 or 11:30)", wide:true}];
+  if (/15\/15/.test(name)){
+    var c=2, cm=ex.rx.match(/^(\d+)/); if (cm) c=parseInt(cm[1],10);
+    var rows=[]; for (var i=0;i<c;i++) rows.push({label:"Set "+(i+1)+" · 8 min", ph:"m"});
+    return rows;
+  }
+  if (/ladder up/i.test(name)) return ["200 m","400 m","600 m","800 m"].map(function(d){ return {label:d, ph:"sec"}; });
+  if (/ladder down/i.test(name)) return ["600 m","400 m","200 m"].map(function(d){ return {label:d, ph:"sec"}; });
+  var lead=ex.rx.match(/^(\d+)/);
+  var count=lead?parseInt(lead[1],10):3;
+  if (/stadium sections/i.test(name)){
+    var srows=[]; for (var j=0;j<count;j++) srows.push({label:"Section "+(j+1), ph:"sec"});
+    return srows;
+  }
+  if (/strides/i.test(name)){
+    var trows=[]; for (var k=0;k<count;k++) trows.push({label:"Stride "+(k+1)+" · 100 m", ph:"sec"});
+    return trows;
+  }
+  var dm=name.match(/(\d+)\s*(m|yd)\b/);
+  var dist=dm?(dm[1]+" "+dm[2]):name;
+  var out=[]; for (var t=0;t<count;t++) out.push({label:"Rep "+(t+1)+" · "+dist, ph:"sec"});
+  return out;
+}
 function showView(name){
   ["home","workout","tests","guide"].forEach(function(v){ $("view-"+v).classList.toggle("active", v===name); });
   $("tab-home").classList.toggle("sel", name==="home"||name==="workout");
@@ -2359,13 +2394,23 @@ function openWorkout(w, day){
     var card=document.createElement("div");
     card.className="ex-card"+(state.doneEx[id]?" is-done":"");
     var cue=cueFor(ex.name);
-    var setsHtml='<div class="sets">';
-    for (var s=0;s<n;s++){
-      var unit = /test/i.test(ex.rx) ? "Result" : (/reps|sections|rounds/i.test(ex.rx) ? "Rep "+(s+1) : "Set "+(s+1));
-      var ph = /Yo-Yo/i.test(ex.name) ? "Level or time (e.g. 16.2 or 11:30)" : (isTimed(ex.name,ex.rx)?"sec":"lb × reps");
-      setsHtml+='<div class="set-field"><label>'+unit+'</label><input type="text" inputmode="decimal" autocomplete="off" data-ex="'+id+'" data-set="'+s+'" placeholder="'+ph+'" value="'+esc(state.logs[id][s]||"")+'"></div>';
+    var setsHtml;
+    if (day==="Day 3 – Conditioning" && ex.block==="A"){
+      var runRows=day3RunRows(ex);
+      setsHtml='<div class="run-rows">';
+      runRows.forEach(function(r, s){
+        setsHtml+='<div class="run-row'+(r.wide?" wide":"")+'"><span class="run-label">'+esc(r.label)+'</span><input type="text" inputmode="decimal" autocomplete="off" data-ex="'+id+'" data-set="'+s+'" placeholder="'+esc(r.ph)+'" value="'+esc(state.logs[id][s]||"")+'" aria-label="'+esc(r.label)+'"></div>';
+      });
+      setsHtml+="</div>";
+    } else {
+      setsHtml='<div class="sets">';
+      for (var s=0;s<n;s++){
+        var unit = /test/i.test(ex.rx) ? "Result" : (/reps|sections|rounds/i.test(ex.rx) ? "Rep "+(s+1) : "Set "+(s+1));
+        var ph = /Yo-Yo/i.test(ex.name) ? "Level or time (e.g. 16.2 or 11:30)" : (isTimed(ex.name,ex.rx)?"sec":"lb × reps");
+        setsHtml+='<div class="set-field"><label>'+unit+'</label><input type="text" inputmode="decimal" autocomplete="off" data-ex="'+id+'" data-set="'+s+'" placeholder="'+ph+'" value="'+esc(state.logs[id][s]||"")+'"></div>';
+      }
+      setsHtml+="</div>";
     }
-    setsHtml+="</div>";
     card.innerHTML='<div class="ex-top"><span class="ex-block">'+esc(ex.block)+'</span><div class="ex-head"><div class="ex-name">'+esc(ex.name)+'</div><div class="ex-rx">'+esc(ex.rx)+'</div>'+(cue?'<div class="ex-cue">'+esc(cue)+'</div>':"")+demoLinkHtml(ex.name)+'</div><button class="check" aria-label="Mark exercise done">✓</button></div>'+setsHtml;
     var chk=card.querySelector(".check");
     chk.addEventListener("click", function(){ state.doneEx[id]=!state.doneEx[id]; saveState(); card.classList.toggle("is-done", !!state.doneEx[id]); });
@@ -2427,6 +2472,7 @@ function openWorkout(w, day){
     b.classList.toggle("sel", state.effort[key]===b.getAttribute("data-effort"));
   });
   $("wo-notes").value=state.notes[key]||"";
+  $("wo-notes").placeholder = day==="Day 3 – Conditioning" ? "Anything to remember — how the legs felt, a time to beat…" : "Anything to remember — a sore spot, a weight that felt easy…";
   var fin=$("btn-finish");
   fin.textContent = state.completed[key] ? "✓ Done — tap to save changes" : "Finish workout ✓";
   fin.classList.toggle("done-state", !!state.completed[key]);
