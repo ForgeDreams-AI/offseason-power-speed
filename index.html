@@ -2095,12 +2095,12 @@ var CUES = {
   "bird dog":"On hands and knees, opposite arm and leg out, hold 2 s"
 };
 var TESTS = [
-  {name:"Body weight (lb)",how:"Before training"},
+  {name:"Body weight (lb)",how:"Before training",better:"none"},
   {name:"Broad jump (in)",how:"Best of 3, stick the landing"},
-  {name:"10 m sprint (s)",how:"Best of 2, 2-point start"},
-  {name:"Flying 20 m (s)",how:"20 m build-in, best of 2"},
-  {name:"5-10-5 agility (s)",how:"Best of 2 (1 each direction)"},
-  {name:"Yo-Yo IR1 level (or 1.5-mile time)",how:"Day 3, Weeks 1 and 10"},
+  {name:"10 m sprint (s)",how:"Best of 2, 2-point start",better:"lower"},
+  {name:"Flying 20 m (s)",how:"20 m build-in, best of 2",better:"lower"},
+  {name:"5-10-5 agility (s)",how:"Best of 2 (1 each direction)",better:"lower"},
+  {name:"Yo-Yo IR1 level (or 1.5-mile time)",how:"Day 3, Weeks 1 and 10",better:"yoyo"},
   {name:"Trap bar deadlift — best set of 5 (lb)",how:"Pre: Week 1 · Post: Week 9"},
   {name:"Goblet squat — best set of 8 (lb)",how:"Pre: Week 2 · Post: Week 10"}
 ];
@@ -2232,11 +2232,21 @@ function cueFor(name){
 }
 function setCount(rx){
   if (/RETEST/i.test(rx)) return 3;
-  var m = rx.match(/^(\d+)\s*×/); if (m) return Math.min(parseInt(m[1],10),6);
-  m = rx.match(/^(\d+)\s+(reps|sections)/i); if (m) return Math.min(parseInt(m[1],10),6);
+  var m = rx.match(/^(\d+)\s*×/); if (m) return Math.min(parseInt(m[1],10),10);
+  m = rx.match(/^(\d+)\s+(reps|sections)/i); if (m) return Math.min(parseInt(m[1],10),10);
   if (/1 test/i.test(rx)) return 1;
   m = rx.match(/^(\d+)\s*×\s*8 min/i); if (m) return parseInt(m[1],10);
   return 3;
+}
+/* Placeholder for a set box: what a player actually writes for this exercise. */
+function setPlaceholder(name, rx){
+  if (/Yo-Yo/i.test(name)) return "Level or time (e.g. 16.2 or 11:30)";
+  if (isTimed(name, rx)) return "sec";
+  if (/\d\s*s\b/.test(rx)) return "sec held";
+  if (/broad jump/i.test(name)) return "inches";
+  if (/power skips/i.test(name)) return "✓ done";
+  if (/push-up|jump|hops|walkouts|band|plank|bird dog|dead bug|wall sit|tibialis|lunge|bodyweight/i.test(name)) return "reps";
+  return "lb × reps";
 }
 function isTimed(name, rx){
   return /time each|time each rep|sprint|shuttle|sections|400 m|200 m|800 m|150 m|120 yd|100 m|ladder|15\/15/i.test(name+" "+rx);
@@ -2259,6 +2269,15 @@ var DAY3_DIST_EXPLAINERS = {
   "8|800 m (time each rep)": "Hard effort, rest 2 minutes between reps — aim for 2:50–3:15 each.",
   "9|120 yd (time each rep)": "Rest 40 seconds between reps — aim for 19 seconds or under each."
 };
+var DAY3_FINISHERS = [
+  {block:"B1",name:"Bleacher step-ups",rx:"2×10/side",video:"Bleacher step-ups"},
+  {block:"B2",name:"Push-ups",rx:"2×15",video:"Push-up"},
+  {block:"B3",name:"Band row",rx:"2×15",video:"Band row"},
+  {block:"B4",name:"Lateral lunge",rx:"2×8/side",video:"Lateral lunge"},
+  {block:"C1",name:"Single-leg calf raise on step",rx:"2×15/side",video:"Single-leg calf raise on step"},
+  {block:"C2",name:"Hollow hold",rx:"3×20 s",video:"Hollow hold"},
+  {block:"C3",name:"Band ankle 4-way",rx:"1×15 each direction",video:"Band ankle 4-way"}
+];
 function day3Explainer(ex, w){
   if (DAY3_EXPLAINERS[ex.name]) return DAY3_EXPLAINERS[ex.name];
   var key = w + "|" + ex.name;
@@ -2433,7 +2452,7 @@ function openWorkout(w, day){
       setsHtml='<div class="sets">';
       for (var s=0;s<n;s++){
         var unit = /test/i.test(ex.rx) ? "Result" : (/reps|sections|rounds/i.test(ex.rx) ? "Rep "+(s+1) : "Set "+(s+1));
-        var ph = /Yo-Yo/i.test(ex.name) ? "Level or time (e.g. 16.2 or 11:30)" : (isTimed(ex.name,ex.rx)?"sec":"lb × reps");
+        var ph = setPlaceholder(ex.name, ex.rx);
         setsHtml+='<div class="set-field"><label>'+unit+'</label><input type="text" inputmode="decimal" autocomplete="off" data-ex="'+id+'" data-set="'+s+'" placeholder="'+ph+'" value="'+esc(state.logs[id][s]||"")+'"></div>';
       }
       setsHtml+="</div>";
@@ -2463,21 +2482,12 @@ function openWorkout(w, day){
     bNote.style.margin="0 0 6px";
     bNote.textContent="Go through all 4 exercises, then repeat for round 2.";
     blocks.appendChild(bNote);
-    [
-      {block:"B1",name:"Bleacher step-ups",rx:"2×10/side",video:"Bleacher step-ups"},
-      {block:"B2",name:"Push-ups",rx:"2×15",video:"Push-up"},
-      {block:"B3",name:"Band row",rx:"2×15",video:"Band row"},
-      {block:"B4",name:"Lateral lunge",rx:"2×8/side",video:"Lateral lunge"}
-    ].forEach(function(item){ blocks.appendChild(finisherRow(item)); });
+    DAY3_FINISHERS.filter(function(f){ return f.block.charAt(0)==="B"; }).forEach(function(item){ blocks.appendChild(finisherRow(item)); });
     var cLab=document.createElement("h3");
     cLab.className="block-label";
     cLab.textContent="C block — Core";
     blocks.appendChild(cLab);
-    [
-      {block:"C1",name:"Single-leg calf raise on step",rx:"2×15/side",video:"Single-leg calf raise on step"},
-      {block:"C2",name:"Hollow hold",rx:"3×20 s",video:"Hollow hold"},
-      {block:"C3",name:"Band ankle 4-way",rx:"1×15 each direction",video:"Band ankle 4-way"}
-    ].forEach(function(item){ blocks.appendChild(finisherRow(item)); });
+    DAY3_FINISHERS.filter(function(f){ return f.block.charAt(0)==="C"; }).forEach(function(item){ blocks.appendChild(finisherRow(item)); });
   }
   var hint=document.createElement("p");
   hint.className="log-hint";
@@ -2530,12 +2540,31 @@ function renderTests(){
     updateChange(inp.getAttribute("data-t"));
   });
 }
+/* "11:30" -> 690 seconds; "1.84" -> 1.84. */
+function parseResult(v){
+  v=String(v||"").trim();
+  var mm=v.match(/^(\d+):(\d{1,2}(?:\.\d+)?)$/);
+  if (mm) return {n:parseInt(mm[1],10)*60+parseFloat(mm[2]), clock:true};
+  var n=parseFloat(v);
+  return isNaN(n) ? null : {n:n, clock:false};
+}
+function fmtClock(sec){
+  var neg=sec<0; sec=Math.abs(Math.round(sec));
+  var m=Math.floor(sec/60), s=sec%60;
+  return (neg?"−":"+")+m+":"+(s<10?"0":"")+s;
+}
 function updateChange(i){
   var el=$("chg-"+i); if(!el) return;
-  var pre=parseFloat(state.tests[i].pre), post=parseFloat(state.tests[i].post);
-  if (isNaN(pre)||isNaN(post)){ el.textContent="—"; return; }
-  var d=Math.round((post-pre)*100)/100;
-  el.textContent=(d>0?"+":"")+d;
+  var pre=parseResult(state.tests[i].pre), post=parseResult(state.tests[i].post);
+  el.style.color="";
+  if (!pre||!post){ el.textContent="—"; return; }
+  if (pre.clock!==post.clock){ el.textContent="Use same unit"; el.style.color="var(--muted)"; return; }
+  var better=TESTS[i].better||"higher";
+  if (better==="yoyo") better = pre.clock ? "lower" : "higher"; /* 1.5-mile time: lower wins; Yo-Yo level: higher wins */
+  var d=Math.round((post.n-pre.n)*100)/100;
+  el.textContent = pre.clock ? fmtClock(d) : ((d>0?"+":"")+d);
+  if (d===0 || better==="none") el.style.color="var(--muted)";
+  else el.style.color = ((better==="lower") === (d<0)) ? "var(--good)" : "var(--accent)";
 }
 
 /* ---------- Download ---------- */
@@ -2553,6 +2582,10 @@ function buildLogText(){
         var vals=(state.logs[id]||[]).filter(function(v){ return v && String(v).trim()!==""; });
         if (vals.length){ has=true; body.push("  "+ex.block+" "+ex.name+" ("+ex.rx+"): "+vals.join(" · ")); }
       });
+      if (day==="Day 3 – Conditioning"){
+        var finDone=DAY3_FINISHERS.filter(function(f){ return state.doneEx[key+"|fin-"+f.block.toLowerCase()]; }).map(function(f){ return f.block+" "+f.name; });
+        if (finDone.length){ has=true; body.push("  Circuit & core done: "+finDone.join(", ")); }
+      }
       if (state.completed[key] || has || state.effort[key] || state.notes[key]){
         lines.push("Week "+w+" ("+meta.focus+" · "+meta.phase+") — "+day+(state.completed[key]?" ✓ DONE":""));
         if (day==="Day 3 – Conditioning") lines.push("  Session: "+COND_PLAN[w].session+" | Target: "+COND_PLAN[w].target);
