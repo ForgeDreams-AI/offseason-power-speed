@@ -127,6 +127,7 @@ h1,h2,h3,.cond{font-family:"Barlow Condensed","Barlow",sans-serif;letter-spacing
 .ex-name{font-weight:700;font-size:17px;line-height:1.25}
 .ex-rx{color:var(--accent);font-weight:700;font-size:14.5px}
 .ex-cue{color:var(--muted);font-size:14px;margin-top:2px}
+.ex-explain{color:var(--muted);font-size:14px;margin-top:4px;line-height:1.45}
 .demo-link{display:inline-block;color:var(--accent);font-weight:700;font-size:13.5px;text-decoration:none;margin-top:5px;padding:2px 0}
 .demo-link:hover,.demo-link:focus-visible{text-decoration:underline}
 .warm-row{cursor:pointer}
@@ -155,6 +156,7 @@ h1,h2,h3,.cond{font-family:"Barlow Condensed","Barlow",sans-serif;letter-spacing
 .test-card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin:8px 0;box-shadow:var(--shadow)}
 .test-card h3{margin:0;font-size:19px}
 .test-card .how{color:var(--muted);font-size:13.5px;margin:2px 0 10px}
+.test-card .explain{color:var(--muted);font-size:14px;margin:-4px 0 10px;line-height:1.45}
 .test-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
 .test-grid label{display:block;font-size:11.5px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;margin-bottom:3px}
 .test-grid input{width:100%;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);padding:9px;font-size:15px;font-family:inherit;min-height:44px}
@@ -2239,6 +2241,30 @@ function setCount(rx){
 function isTimed(name, rx){
   return /time each|time each rep|sprint|shuttle|sections|400 m|200 m|800 m|150 m|120 yd|100 m|ladder|15\/15/i.test(name+" "+rx);
 }
+var YOYO_EXPLAINER = "Beep test with rest: run 20 m out and back to the beeps, faster every level, with 10 seconds to walk or jog between runs. Miss the line twice and you're done — the level you reach is your score. Or just run 1.5 miles for time.";
+var DAY3_EXPLAINERS = {
+  "Yo-Yo IR1 level / 1.5-mile time": YOYO_EXPLAINER,
+  "15/15s: meters per rep (avg)": "Run hard for 15 seconds, rest 15 seconds, repeat for 8 minutes. Log the meters you cover each rep — aim for 80–90 m.",
+  "Stadium sections (time each)": "Run up one section of bleachers, walk back down, repeat. Time every section.",
+  "Ladder up: 200/400/600/800": "Run 200 m, then 400 m, then 600 m, then 800 m — each one timed, walk back for rest.",
+  "Ladder down: 600/400/200": "Same ladder back down: 600 m, then 400 m, then 200 m. Try to match your way-up times.",
+  "100 m strides": "Fast, smooth 100 m runs — build up to near top speed and hold it, don't blast from a dead start. Easy and smooth."
+};
+var DAY3_DIST_EXPLAINERS = {
+  "2|400 m (time each rep)": "Hard but steady, 90 seconds rest between reps — keep all six within 3 seconds of each other.",
+  "3|200 m (time each rep)": "Rest 60 seconds between reps — aim for 33–38 seconds each.",
+  "5|120 yd (time each rep)": "Rest 40 seconds between reps — aim for 20 seconds or under each.",
+  "6|150 m (time each rep)": "Rest 45 seconds between reps — aim for 24–28 seconds each.",
+  "7|400 m (time each rep)": "Steady, rest 2 minutes between reps — easy and smooth, this is deload week.",
+  "8|800 m (time each rep)": "Hard effort, rest 2 minutes between reps — aim for 2:50–3:15 each.",
+  "9|120 yd (time each rep)": "Rest 40 seconds between reps — aim for 19 seconds or under each."
+};
+function day3Explainer(ex, w){
+  if (DAY3_EXPLAINERS[ex.name]) return DAY3_EXPLAINERS[ex.name];
+  var key = w + "|" + ex.name;
+  if (DAY3_DIST_EXPLAINERS[key]) return DAY3_DIST_EXPLAINERS[key];
+  return "";
+}
 /* Day 3 A-block: one listed row per rep/interval, in running terms only —
    a time in seconds, a distance in meters, or the Yo-Yo result. Row order
    matches the old set-box order, so data-set indices (and saved logs) line up. */
@@ -2394,6 +2420,7 @@ function openWorkout(w, day){
     var card=document.createElement("div");
     card.className="ex-card"+(state.doneEx[id]?" is-done":"");
     var cue=cueFor(ex.name);
+    var explain = (day==="Day 3 – Conditioning" && ex.block==="A") ? day3Explainer(ex, w) : "";
     var setsHtml;
     if (day==="Day 3 – Conditioning" && ex.block==="A"){
       var runRows=day3RunRows(ex);
@@ -2411,7 +2438,7 @@ function openWorkout(w, day){
       }
       setsHtml+="</div>";
     }
-    card.innerHTML='<div class="ex-top"><span class="ex-block">'+esc(ex.block)+'</span><div class="ex-head"><div class="ex-name">'+esc(ex.name)+'</div><div class="ex-rx">'+esc(ex.rx)+'</div>'+(cue?'<div class="ex-cue">'+esc(cue)+'</div>':"")+demoLinkHtml(ex.name)+'</div><button class="check" aria-label="Mark exercise done">✓</button></div>'+setsHtml;
+    card.innerHTML='<div class="ex-top"><span class="ex-block">'+esc(ex.block)+'</span><div class="ex-head"><div class="ex-name">'+esc(ex.name)+'</div><div class="ex-rx">'+esc(ex.rx)+'</div>'+(explain?'<div class="ex-explain">'+esc(explain)+'</div>':"")+(cue?'<div class="ex-cue">'+esc(cue)+'</div>':"")+demoLinkHtml(ex.name)+'</div><button class="check" aria-label="Mark exercise done">✓</button></div>'+setsHtml;
     var chk=card.querySelector(".check");
     chk.addEventListener("click", function(){ state.doneEx[id]=!state.doneEx[id]; saveState(); card.classList.toggle("is-done", !!state.doneEx[id]); });
     blocks.appendChild(card);
@@ -2486,7 +2513,7 @@ function renderTests(){
     if(!state.tests[i]) state.tests[i]={pre:"",post:""};
     var card=document.createElement("div");
     card.className="test-card";
-    card.innerHTML='<h3>'+esc(t.name)+'</h3><p class="how">'+esc(t.how)+'</p><div class="test-grid">'
+    card.innerHTML='<h3>'+esc(t.name)+'</h3><p class="how">'+esc(t.how)+'</p>'+(/Yo-Yo/i.test(t.name)?'<p class="explain">'+esc(YOYO_EXPLAINER)+'</p>':"")+'<div class="test-grid">'
       +'<div><label>Pre (Wk 1–2)</label><input type="text" inputmode="decimal" data-t="'+i+'" data-when="pre" value="'+esc(state.tests[i].pre)+'"></div>'
       +'<div><label>Post (Wk 9–10)</label><input type="text" inputmode="decimal" data-t="'+i+'" data-when="post" value="'+esc(state.tests[i].post)+'"></div>'
       +'<div><label>Change</label><div class="test-change" id="chg-'+i+'">—</div></div></div>';
