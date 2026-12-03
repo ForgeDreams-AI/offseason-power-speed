@@ -131,7 +131,7 @@ h1,h2,h3,.cond{font-family:"Barlow Condensed","Barlow",sans-serif;letter-spacing
 .demo-link{display:inline-block;color:var(--accent);font-weight:700;font-size:13.5px;text-decoration:none;margin-top:5px;padding:2px 0}
 .demo-link:hover,.demo-link:focus-visible{text-decoration:underline}
 .warm-row{cursor:pointer}
-.warm-row .demo-link{margin-top:3px}
+.warm-row .demo-link{display:table;margin-top:3px}
 .block-label .demo-link{margin:0 2px;font-size:12.5px;text-transform:none;letter-spacing:0}
 .sets{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
 .set-field label{display:block;font-size:11.5px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;margin-bottom:3px}
@@ -151,6 +151,8 @@ h1,h2,h3,.cond{font-family:"Barlow Condensed","Barlow",sans-serif;letter-spacing
 .notes-input{width:100%;border:1.5px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);padding:12px;font-size:15px;font-family:inherit;min-height:64px}
 .finish-btn{width:100%;border:none;background:var(--accent);color:#fff;font-size:18px;font-weight:700;border-radius:14px;padding:16px;margin-top:18px}
 .finish-btn.done-state{background:var(--good)}
+.undo-btn{width:100%;background:none;border:1.5px solid var(--line);color:var(--muted);font-size:15px;font-weight:700;border-radius:14px;padding:12px;margin-top:10px}
+.undo-btn[hidden]{display:none}
 
 /* ---------- Tests / Guide ---------- */
 .test-card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin:8px 0;box-shadow:var(--shadow)}
@@ -260,6 +262,7 @@ html[data-hatch-size="watch_round"] .widget-card{border-radius:50%;text-align:ce
     <textarea class="notes-input" id="wo-notes" placeholder="Anything to remember — a sore spot, a weight that felt easy…" rows="2"></textarea>
 
     <button class="finish-btn" id="btn-finish">Finish workout ✓</button>
+    <button class="undo-btn" id="btn-undo" hidden>Undo — mark as not done</button>
     <p class="note-line">Sharp or joint pain = stop and tell a coach. Normal soreness is fine.</p>
   </section>
 
@@ -2056,6 +2059,17 @@ var WARMUPS = {
   "quad-d2":[["Jog 400 m + leg swings","Leg swings 10/side, front-back and side-side"],["A-skips","2×20 m — knee up, toe up"],["Side shuffle + carioca","2×20 m each — low hips, quick feet"],["Build-up runs","3×30 m — easy → fast → almost all-out"]],
   "d3":[["Easy jog","800 m — easy pace"],["Walking lunges, leg swings, hip openers","10 m each — big range"],["A-skips + high knees","2×20 m — tall posture"],["Strides","3×60 m — 70–80%, smooth"]]
 };
+/* Plain-English how-to for warm-ups that have no demo video. */
+var WARMUP_EXPLAIN = {
+  "Bike or jog":"Ride a stationary bike or jog laps. Start easy enough to talk in full sentences, then pick it up over the last 2 minutes until you're breathing harder but still in control. You should finish warm and lightly sweating, not tired.",
+  "Jog 400 m + leg swings":"Jog one easy lap of the track (400 m). Then hold a fence or partner for balance and swing one leg front-to-back 10 times, then side-to-side across your body 10 times. Keep your standing leg straight and tall; let the swing get bigger each rep. Switch legs.",
+  "High knees + butt kicks":"High knees: run forward slowly with quick, short steps, driving each knee up to hip height, staying on the balls of your feet and pumping your arms. Butt kicks: same quick little steps, but flick each heel up to touch (or nearly touch) your butt. Both are about fast feet, not covering ground.",
+  "Build-up runs":"Run the distance three times, getting faster inside each run: first third jogging, middle third quick, last third almost all-out (about 90%). Walk back to the start between each one. These get your legs ready for full-speed sprints, so don't skip them.",
+  "Easy jog":"Two easy laps of the track at a pace where you could hold a conversation. Relaxed shoulders, short steps. This is just to raise your body temperature.",
+  "Walking lunges, leg swings, hip openers":"Walking lunges: big step forward, drop the back knee toward the ground, stand and step through with the other leg. Leg swings: front-to-back, then side-to-side, holding something for balance. Hip openers: walk forward, lift one knee up and circle it out to the side like stepping over a hurdle, then do it in reverse (circle in). Do each for about 10 m and make the movements big.",
+  "A-skips + high knees":"A-skips: a skipping rhythm where one knee drives up to hip height with the toes pulled up, then that foot snaps down under your hip as the other knee comes up. Tall posture, opposite arm drives with the knee. High knees: quick short steps forward lifting knees to hip height, staying on the balls of your feet. 20 m of each, twice.",
+  "Strides":"Run 60 m at 70–80% of top speed: smooth, relaxed and fast, not straining. Build up over the first 20 m, hold it, then ease down. Walk back between each one. Focus on tall posture and relaxed face and hands."
+};
 var CUES = {
   "trap bar deadlift":"Stand in the middle, hips back, chest up, stand tall",
   "broad jump":"Swing arms, jump forward, land soft and hold 2 s",
@@ -2092,15 +2106,20 @@ var CUES = {
   "lateral lunge":"Step wide, sit back into one hip, push back",
   "band face pull":"Pull band to your forehead, elbows high",
   "dead bug":"Low back flat on floor, opposite arm and leg out slow",
-  "bird dog":"On hands and knees, opposite arm and leg out, hold 2 s"
+  "bird dog":"On hands and knees, opposite arm and leg out, hold 2 s",
+  "bleacher step-ups":"Whole foot on the bleacher, drive through that heel to stand tall, step down slow",
+  "push-ups":"Body straight; hands on a bench to make it easier",
+  "single-leg calf raise on step":"Ball of one foot on the step edge, heel drops low, rise as high as you can",
+  "hollow hold":"Low back pressed into the floor, arms and legs straight and just off the ground",
+  "band ankle 4-way":"Band around your forefoot, point toes down, pull up, turn in, turn out — slow"
 };
 var TESTS = [
-  {name:"Body weight (lb)",how:"Before training"},
+  {name:"Body weight (lb)",how:"Before training",better:"none"},
   {name:"Broad jump (in)",how:"Best of 3, stick the landing"},
-  {name:"10 m sprint (s)",how:"Best of 2, 2-point start"},
-  {name:"Flying 20 m (s)",how:"20 m build-in, best of 2"},
-  {name:"5-10-5 agility (s)",how:"Best of 2 (1 each direction)"},
-  {name:"Yo-Yo IR1 level (or 1.5-mile time)",how:"Day 3, Weeks 1 and 10"},
+  {name:"10 m sprint (s)",how:"Best of 2, 2-point start",better:"lower"},
+  {name:"Flying 20 m (s)",how:"20 m build-in, best of 2",better:"lower"},
+  {name:"5-10-5 agility (s)",how:"Best of 2 (1 each direction)",better:"lower"},
+  {name:"Yo-Yo IR1 level (or 1.5-mile time)",how:"Day 3, Weeks 1 and 10",better:"yoyo"},
   {name:"Trap bar deadlift — best set of 5 (lb)",how:"Pre: Week 1 · Post: Week 9"},
   {name:"Goblet squat — best set of 8 (lb)",how:"Pre: Week 2 · Post: Week 10"}
 ];
@@ -2232,11 +2251,21 @@ function cueFor(name){
 }
 function setCount(rx){
   if (/RETEST/i.test(rx)) return 3;
-  var m = rx.match(/^(\d+)\s*×/); if (m) return Math.min(parseInt(m[1],10),6);
-  m = rx.match(/^(\d+)\s+(reps|sections)/i); if (m) return Math.min(parseInt(m[1],10),6);
+  var m = rx.match(/^(\d+)\s*×/); if (m) return Math.min(parseInt(m[1],10),10);
+  m = rx.match(/^(\d+)\s+(reps|sections)/i); if (m) return Math.min(parseInt(m[1],10),10);
   if (/1 test/i.test(rx)) return 1;
   m = rx.match(/^(\d+)\s*×\s*8 min/i); if (m) return parseInt(m[1],10);
   return 3;
+}
+/* Placeholder for a set box: what a player actually writes for this exercise. */
+function setPlaceholder(name, rx){
+  if (/Yo-Yo/i.test(name)) return "Level or time (e.g. 16.2 or 11:30)";
+  if (isTimed(name, rx)) return "sec";
+  if (/\d\s*s\b/.test(rx)) return "sec held";
+  if (/broad jump/i.test(name)) return "inches";
+  if (/power skips/i.test(name)) return "✓ done";
+  if (/push-up|jump|hops|walkouts|band|plank|bird dog|dead bug|wall sit|tibialis|lunge|bodyweight/i.test(name)) return "reps";
+  return "lb × reps";
 }
 function isTimed(name, rx){
   return /time each|time each rep|sprint|shuttle|sections|400 m|200 m|800 m|150 m|120 yd|100 m|ladder|15\/15/i.test(name+" "+rx);
@@ -2245,9 +2274,9 @@ var YOYO_EXPLAINER = "Beep test with rest: run 20 m out and back to the beeps, f
 var DAY3_EXPLAINERS = {
   "Yo-Yo IR1 level / 1.5-mile time": YOYO_EXPLAINER,
   "15/15s: meters per rep (avg)": "Run hard for 15 seconds, rest 15 seconds, repeat for 8 minutes. Log the meters you cover each rep — aim for 80–90 m.",
-  "Stadium sections (time each)": "Run up one section of bleachers, walk back down, repeat. Time every section.",
-  "Ladder up: 200/400/600/800": "Run 200 m, then 400 m, then 600 m, then 800 m — each one timed, walk back for rest.",
-  "Ladder down: 600/400/200": "Same ladder back down: 600 m, then 400 m, then 200 m. Try to match your way-up times.",
+  "Stadium sections (time each)": "Run up one full section of stadium steps as fast as you safely can, then walk back down — the walk down is your rest. Single-step = hit every step with quick feet. Double-step = bound up two steps at a time, driving the knee. Lateral = turn sideways and shuffle up, leading with the same foot the whole section. Start the stopwatch at the bottom step, stop it at the top, and log that time for each section. Hold the rail if you need to.",
+  "Ladder up: 200/400/600/800": "Run 200 m, then 400 m, then 600 m, then 800 m, each one hard but controlled (about 85–90%). After each rep, rest for half the time it took — a 60-second 400 gets 30 seconds of walking. Log the time for each distance.",
+  "Ladder down: 600/400/200": "Same thing back down: 600 m, then 400 m, then 200 m, resting half the rep time after each. Try to match or beat the times you ran on the way up — that's the whole point.",
   "100 m strides": "Fast, smooth 100 m runs — build up to near top speed and hold it, don't blast from a dead start. Easy and smooth."
 };
 var DAY3_DIST_EXPLAINERS = {
@@ -2259,6 +2288,15 @@ var DAY3_DIST_EXPLAINERS = {
   "8|800 m (time each rep)": "Hard effort, rest 2 minutes between reps — aim for 2:50–3:15 each.",
   "9|120 yd (time each rep)": "Rest 40 seconds between reps — aim for 19 seconds or under each."
 };
+var DAY3_FINISHERS = [
+  {block:"B1",name:"Bleacher step-ups",rx:"2×10/side",video:"Bleacher step-ups"},
+  {block:"B2",name:"Push-ups",rx:"2×15",video:"Push-up"},
+  {block:"B3",name:"Band row",rx:"2×15",video:"Band row"},
+  {block:"B4",name:"Lateral lunge",rx:"2×8/side",video:"Lateral lunge"},
+  {block:"C1",name:"Single-leg calf raise on step",rx:"2×15/side",video:"Single-leg calf raise on step"},
+  {block:"C2",name:"Hollow hold",rx:"3×20 s",video:"Hollow hold"},
+  {block:"C3",name:"Band ankle 4-way",rx:"1×15 each direction",video:"Band ankle 4-way"}
+];
 function day3Explainer(ex, w){
   if (DAY3_EXPLAINERS[ex.name]) return DAY3_EXPLAINERS[ex.name];
   var key = w + "|" + ex.name;
@@ -2394,7 +2432,8 @@ function openWorkout(w, day){
     row.className="warm-row"+(state.warmDone[id]?" is-done":"");
     row.setAttribute("role","button");
     row.setAttribute("tabindex","0");
-    row.innerHTML='<span class="check">✓</span><span class="wt"><b>'+esc(item[0])+'</b><span>'+esc(item[1])+'</span>'+demoLinkHtml(item[0])+'</span>';
+    var wexp = videoFor(item[0]) ? "" : (WARMUP_EXPLAIN[item[0]]||"");
+    row.innerHTML='<span class="check">✓</span><span class="wt"><b>'+esc(item[0])+'</b><span>'+esc(item[1])+'</span>'+(wexp?'<div class="ex-explain">'+esc(wexp)+'</div>':"")+demoLinkHtml(item[0])+'</span>';
     function toggleWarm(){ state.warmDone[id]=!state.warmDone[id]; saveState(); row.classList.toggle("is-done", !!state.warmDone[id]); }
     row.addEventListener("click", toggleWarm);
     row.addEventListener("keydown", function(e){ if(e.key==="Enter"||e.key===" "){ e.preventDefault(); toggleWarm(); } });
@@ -2433,7 +2472,7 @@ function openWorkout(w, day){
       setsHtml='<div class="sets">';
       for (var s=0;s<n;s++){
         var unit = /test/i.test(ex.rx) ? "Result" : (/reps|sections|rounds/i.test(ex.rx) ? "Rep "+(s+1) : "Set "+(s+1));
-        var ph = /Yo-Yo/i.test(ex.name) ? "Level or time (e.g. 16.2 or 11:30)" : (isTimed(ex.name,ex.rx)?"sec":"lb × reps");
+        var ph = setPlaceholder(ex.name, ex.rx);
         setsHtml+='<div class="set-field"><label>'+unit+'</label><input type="text" inputmode="decimal" autocomplete="off" data-ex="'+id+'" data-set="'+s+'" placeholder="'+ph+'" value="'+esc(state.logs[id][s]||"")+'"></div>';
       }
       setsHtml+="</div>";
@@ -2463,21 +2502,12 @@ function openWorkout(w, day){
     bNote.style.margin="0 0 6px";
     bNote.textContent="Go through all 4 exercises, then repeat for round 2.";
     blocks.appendChild(bNote);
-    [
-      {block:"B1",name:"Bleacher step-ups",rx:"2×10/side",video:"Bleacher step-ups"},
-      {block:"B2",name:"Push-ups",rx:"2×15",video:"Push-up"},
-      {block:"B3",name:"Band row",rx:"2×15",video:"Band row"},
-      {block:"B4",name:"Lateral lunge",rx:"2×8/side",video:"Lateral lunge"}
-    ].forEach(function(item){ blocks.appendChild(finisherRow(item)); });
+    DAY3_FINISHERS.filter(function(f){ return f.block.charAt(0)==="B"; }).forEach(function(item){ blocks.appendChild(finisherRow(item)); });
     var cLab=document.createElement("h3");
     cLab.className="block-label";
     cLab.textContent="C block — Core";
     blocks.appendChild(cLab);
-    [
-      {block:"C1",name:"Single-leg calf raise on step",rx:"2×15/side",video:"Single-leg calf raise on step"},
-      {block:"C2",name:"Hollow hold",rx:"3×20 s",video:"Hollow hold"},
-      {block:"C3",name:"Band ankle 4-way",rx:"1×15 each direction",video:"Band ankle 4-way"}
-    ].forEach(function(item){ blocks.appendChild(finisherRow(item)); });
+    DAY3_FINISHERS.filter(function(f){ return f.block.charAt(0)==="C"; }).forEach(function(item){ blocks.appendChild(finisherRow(item)); });
   }
   var hint=document.createElement("p");
   hint.className="log-hint";
@@ -2503,6 +2533,7 @@ function openWorkout(w, day){
   var fin=$("btn-finish");
   fin.textContent = state.completed[key] ? "✓ Done — tap to save changes" : "Finish workout ✓";
   fin.classList.toggle("done-state", !!state.completed[key]);
+  $("btn-undo").hidden = !state.completed[key];
   showView("workout");
 }
 
@@ -2530,12 +2561,31 @@ function renderTests(){
     updateChange(inp.getAttribute("data-t"));
   });
 }
+/* "11:30" -> 690 seconds; "1.84" -> 1.84. */
+function parseResult(v){
+  v=String(v||"").trim();
+  var mm=v.match(/^(\d+):(\d{1,2}(?:\.\d+)?)$/);
+  if (mm) return {n:parseInt(mm[1],10)*60+parseFloat(mm[2]), clock:true};
+  var n=parseFloat(v);
+  return isNaN(n) ? null : {n:n, clock:false};
+}
+function fmtClock(sec){
+  var neg=sec<0; sec=Math.abs(Math.round(sec));
+  var m=Math.floor(sec/60), s=sec%60;
+  return (neg?"−":"+")+m+":"+(s<10?"0":"")+s;
+}
 function updateChange(i){
   var el=$("chg-"+i); if(!el) return;
-  var pre=parseFloat(state.tests[i].pre), post=parseFloat(state.tests[i].post);
-  if (isNaN(pre)||isNaN(post)){ el.textContent="—"; return; }
-  var d=Math.round((post-pre)*100)/100;
-  el.textContent=(d>0?"+":"")+d;
+  var pre=parseResult(state.tests[i].pre), post=parseResult(state.tests[i].post);
+  el.style.color="";
+  if (!pre||!post){ el.textContent="—"; return; }
+  if (pre.clock!==post.clock){ el.textContent="Use same unit"; el.style.color="var(--muted)"; return; }
+  var better=TESTS[i].better||"higher";
+  if (better==="yoyo") better = pre.clock ? "lower" : "higher"; /* 1.5-mile time: lower wins; Yo-Yo level: higher wins */
+  var d=Math.round((post.n-pre.n)*100)/100;
+  el.textContent = pre.clock ? fmtClock(d) : ((d>0?"+":"")+d);
+  if (d===0 || better==="none") el.style.color="var(--muted)";
+  else el.style.color = ((better==="lower") === (d<0)) ? "var(--good)" : "var(--accent)";
 }
 
 /* ---------- Download ---------- */
@@ -2553,6 +2603,10 @@ function buildLogText(){
         var vals=(state.logs[id]||[]).filter(function(v){ return v && String(v).trim()!==""; });
         if (vals.length){ has=true; body.push("  "+ex.block+" "+ex.name+" ("+ex.rx+"): "+vals.join(" · ")); }
       });
+      if (day==="Day 3 – Conditioning"){
+        var finDone=DAY3_FINISHERS.filter(function(f){ return state.doneEx[key+"|fin-"+f.block.toLowerCase()]; }).map(function(f){ return f.block+" "+f.name; });
+        if (finDone.length){ has=true; body.push("  Circuit & core done: "+finDone.join(", ")); }
+      }
       if (state.completed[key] || has || state.effort[key] || state.notes[key]){
         lines.push("Week "+w+" ("+meta.focus+" · "+meta.phase+") — "+day+(state.completed[key]?" ✓ DONE":""));
         if (day==="Day 3 – Conditioning") lines.push("  Session: "+COND_PLAN[w].session+" | Target: "+COND_PLAN[w].target);
@@ -2605,6 +2659,16 @@ $("btn-finish").addEventListener("click", function(){
   saveState();
   toast("Week "+state.week+" · "+state.day.replace(" – "," — ")+" done. Nice work.");
   renderHome(); showView("home");
+});
+$("btn-undo").addEventListener("click", function(){
+  var key=dayKey(state.week, state.day);
+  delete state.completed[key];
+  saveState();
+  var fin=$("btn-finish");
+  fin.textContent="Finish workout ✓";
+  fin.classList.remove("done-state");
+  $("btn-undo").hidden=true;
+  toast("Marked as not done. Your logged sets are still saved.");
 });
 renderHome();
 </script>
