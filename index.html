@@ -2343,10 +2343,6 @@ function openWorkout(w, day){
   });
   var blocks=$("wo-blocks"); blocks.innerHTML="";
   var exs=exercisesFor(w,day).slice();
-  if (day==="Day 3 – Conditioning"){
-    exs.push({block:"B",name:"Bleacher / field circuit B1–B4 (rounds done)",rx:"2 rounds"});
-    exs.push({block:"C",name:"Core C1–C3 done",rx:"as listed"});
-  }
   var lastGroup="";
   exs.forEach(function(ex, idx){
     var group=ex.block.charAt(0);
@@ -2355,8 +2351,6 @@ function openWorkout(w, day){
       var lab=document.createElement("h3");
       lab.className="block-label";
       lab.textContent = group==="A" ? (day==="Day 3 – Conditioning" ? "A — Main conditioning" : "A block — Main target") : group==="B" ? "B block — Build" : "C block — Core & tendons";
-      if (day==="Day 3 – Conditioning" && group==="B") lab.innerHTML='B block — Circuit <small>Bleacher step-ups 2×10/side '+demoLinkHtml("Bleacher step-ups")+' · Push-ups 2×15 '+demoLinkHtml("Push-up")+' · Band row 2×15 '+demoLinkHtml("Band row")+' · Lateral lunge 2×8/side '+demoLinkHtml("Lateral lunge")+'</small>';
-      if (day==="Day 3 – Conditioning" && group==="C") lab.innerHTML='C block — Core <small>Single-leg calf raise on step 2×15/side '+demoLinkHtml("Single-leg calf raise on step")+' · Hollow hold 3×20 s '+demoLinkHtml("Hollow hold")+' · Band ankle 4-way 1×15 each direction '+demoLinkHtml("Band ankle 4-way")+'</small>';
       blocks.appendChild(lab);
     }
     var id=key+"|ex"+idx;
@@ -2368,7 +2362,8 @@ function openWorkout(w, day){
     var setsHtml='<div class="sets">';
     for (var s=0;s<n;s++){
       var unit = /test/i.test(ex.rx) ? "Result" : (/reps|sections|rounds/i.test(ex.rx) ? "Rep "+(s+1) : "Set "+(s+1));
-      setsHtml+='<div class="set-field"><label>'+unit+'</label><input type="text" inputmode="decimal" autocomplete="off" data-ex="'+id+'" data-set="'+s+'" placeholder="'+(isTimed(ex.name,ex.rx)?"sec":"lb × reps")+'" value="'+esc(state.logs[id][s]||"")+'"></div>';
+      var ph = /Yo-Yo/i.test(ex.name) ? "Level or time (e.g. 16.2 or 11:30)" : (isTimed(ex.name,ex.rx)?"sec":"lb × reps");
+      setsHtml+='<div class="set-field"><label>'+unit+'</label><input type="text" inputmode="decimal" autocomplete="off" data-ex="'+id+'" data-set="'+s+'" placeholder="'+ph+'" value="'+esc(state.logs[id][s]||"")+'"></div>';
     }
     setsHtml+="</div>";
     card.innerHTML='<div class="ex-top"><span class="ex-block">'+esc(ex.block)+'</span><div class="ex-head"><div class="ex-name">'+esc(ex.name)+'</div><div class="ex-rx">'+esc(ex.rx)+'</div>'+(cue?'<div class="ex-cue">'+esc(cue)+'</div>':"")+demoLinkHtml(ex.name)+'</div><button class="check" aria-label="Mark exercise done">✓</button></div>'+setsHtml;
@@ -2376,9 +2371,45 @@ function openWorkout(w, day){
     chk.addEventListener("click", function(){ state.doneEx[id]=!state.doneEx[id]; saveState(); card.classList.toggle("is-done", !!state.doneEx[id]); });
     blocks.appendChild(card);
   });
+  if (day==="Day 3 – Conditioning"){
+    function finisherRow(item){
+      var fid=key+"|fin-"+item.block.toLowerCase();
+      var card=document.createElement("div");
+      card.className="ex-card"+(state.doneEx[fid]?" is-done":"");
+      var cue=cueFor(item.name);
+      card.innerHTML='<div class="ex-top"><span class="ex-block">'+esc(item.block)+'</span><div class="ex-head"><div class="ex-name">'+esc(item.name)+'</div><div class="ex-rx">'+esc(item.rx)+'</div>'+(cue?'<div class="ex-cue">'+esc(cue)+'</div>':"")+demoLinkHtml(item.video||item.name)+'</div><button class="check" aria-label="Mark '+esc(item.name)+' done">✓</button></div>';
+      var chk=card.querySelector(".check");
+      chk.addEventListener("click", function(){ state.doneEx[fid]=!state.doneEx[fid]; saveState(); card.classList.toggle("is-done", !!state.doneEx[fid]); });
+      return card;
+    }
+    var bLab=document.createElement("h3");
+    bLab.className="block-label";
+    bLab.textContent="B block — Circuit · 2 rounds";
+    blocks.appendChild(bLab);
+    var bNote=document.createElement("p");
+    bNote.className="section-sub";
+    bNote.style.margin="0 0 6px";
+    bNote.textContent="Go through all 4 exercises, then repeat for round 2.";
+    blocks.appendChild(bNote);
+    [
+      {block:"B1",name:"Bleacher step-ups",rx:"2×10/side",video:"Bleacher step-ups"},
+      {block:"B2",name:"Push-ups",rx:"2×15",video:"Push-up"},
+      {block:"B3",name:"Band row",rx:"2×15",video:"Band row"},
+      {block:"B4",name:"Lateral lunge",rx:"2×8/side",video:"Lateral lunge"}
+    ].forEach(function(item){ blocks.appendChild(finisherRow(item)); });
+    var cLab=document.createElement("h3");
+    cLab.className="block-label";
+    cLab.textContent="C block — Core";
+    blocks.appendChild(cLab);
+    [
+      {block:"C1",name:"Single-leg calf raise on step",rx:"2×15/side",video:"Single-leg calf raise on step"},
+      {block:"C2",name:"Hollow hold",rx:"3×20 s",video:"Hollow hold"},
+      {block:"C3",name:"Band ankle 4-way",rx:"1×15 each direction",video:"Band ankle 4-way"}
+    ].forEach(function(item){ blocks.appendChild(finisherRow(item)); });
+  }
   var hint=document.createElement("p");
   hint.className="log-hint";
-  hint.textContent="Log weight × reps in each box (225 × 5). For sprints and runs, log the time in seconds for each rep.";
+  hint.textContent = day==="Day 3 – Conditioning" ? "Main session: log each rep's time. Circuit and core: tap each exercise done as you finish it." : "Log weight × reps in each box (225 × 5). For sprints and runs, log the time in seconds for each rep.";
   blocks.appendChild(hint);
   blocks.querySelectorAll("input[data-ex]").forEach(function(inp){
     inp.addEventListener("input", function(){
